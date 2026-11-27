@@ -2,7 +2,11 @@ package com.ecoreno.model;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class Project {
 
     private Long id;
@@ -32,19 +36,4 @@ public class Project {
         this.impact = impact;
         this.status = status;
     }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getOwner() { return owner; }
-    public void setOwner(String owner) { this.owner = owner; }
-    public double getBudget() { return budget; }
-    public void setBudget(double budget) { this.budget = budget; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getImpact() { return impact; }
-    public void setImpact(String impact) { this.impact = impact; }
-    public ProjectStatus getStatus() { return status; }
-    public void setStatus(ProjectStatus status) { this.status = status; }
 }
