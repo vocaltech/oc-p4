@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Liste des projets EcoReno" />
+    <title>EcoReno — Projets</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div class="header-content">
+          <h1>EcoReno</h1>
+          <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
+        </div>
+        <div class="top-right-actions">
+          <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+          <a href="/logout" class="btn btn-link" th:href="@{/logout}" aria-label="Déconnexion">Déconnexion</a>
+        </div>
+      </header>
+
+      <section class="card" aria-label="Projets">
+        <div class="section-header">
+          <h2>Projets récents</h2>
+          <a href="/projects/create" class="btn btn-primary" aria-label="+ Ajouter un projet">+ Ajouter un projet</a>
+        </div>
+        <div id="project-list" class="project-list" aria-live="polite">
+          <article class="project-item" th:each="project : ${projects}">
+            <div class="project-item-header">
+              <div class="project-item-title">
+                <h3 th:text="${project.name}">Nom du projet</h3>
+                <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
+              </div>
+              <span class="badge"
+                    th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
+                    th:text="${project.status.toString() == 'PLANNED' ? 'Planifié' : (project.status.toString() == 'IN_PROGRESS' ? 'En cours' : 'Terminé')}">Planifié</span>
+            </div>
+            <p class="muted" th:text="'Client : ' + ${project.owner}">Client : xxx</p>
+            <p th:text="'Budget : ' + ${project.budget} + ' €'">Budget : xxx</p>
+            <p th:text="'Description : ' + (${project.description} ?: 'À compléter')">Description : xxx</p>
+          </article>
+
+          <p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "Ajouter un projet" pour commencer.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/projects.js"></script>
+  </body>
+</html>
