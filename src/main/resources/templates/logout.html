@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Déconnexion EcoReno" />
+    <title>EcoReno — Déconnexion</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
+    <main class="logout-success">
+      <section class="card" aria-label="Déconnexion">
+        <h2>Déconnexion</h2>
+        <p>Vous avez été déconnecté avec succès.</p>
+        <div class="form-actions">
+          <a href="/" class="btn btn-primary" th:href="@{/}">Se reconnecter</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
