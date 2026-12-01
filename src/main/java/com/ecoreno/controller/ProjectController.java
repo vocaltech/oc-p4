@@ -1,5 +1,6 @@
 package com.ecoreno.controller;
 
+import com.ecoreno.dto.ProjectDto;
 import com.ecoreno.model.Project;
 import com.ecoreno.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,19 +10,24 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
 @Tag(name = "project-controller", description = "List, create and update renovation projects")
 @SecurityRequirement(name = "basicAuth")
 public class ProjectController {
-
+    private static final Logger logger = LoggerFactory.getLogger(ProjectController.class);
     private final ProjectService projectService;
 
     public ProjectController(ProjectService projectService) {
@@ -70,12 +76,22 @@ public class ProjectController {
 
     @PostMapping("/demandes")
     @ResponseStatus(HttpStatus.CREATED)
-    public Project createProject(@Valid @RequestBody Project project) {
-        return projectService.save(project);
+    public Project createProject(@Valid @RequestBody ProjectDto projectDto) {
+        return projectService.create(projectDto);
     }
 
     @PutMapping("/demandes/{id}")
-    public Project updateProject(@PathVariable Long id, @Valid @RequestBody Project project) {
-        return projectService.update(id, project);
+    public Project updateProject(@PathVariable Long id, @Valid @RequestBody ProjectDto projectDto) {
+        return projectService.update(id, projectDto);
+    }
+
+    @GetMapping("/csrf-token")
+    public Map<String, String> csrfToken(HttpServletRequest request) {
+        CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
+        return Map.of(
+                "token", token.getToken(),
+                "header", token.getHeaderName(),   // usually "X-XSRF-TOKEN"
+                "param", token.getParameterName()  // usually "_csrf"
+        );
     }
 }
