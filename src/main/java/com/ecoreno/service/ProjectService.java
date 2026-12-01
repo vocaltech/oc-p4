@@ -1,50 +1,95 @@
 package com.ecoreno.service;
 
+import com.ecoreno.dto.ProjectDto;
 import com.ecoreno.exception.ResourceNotFoundException;
+import com.ecoreno.model.Client;
+import com.ecoreno.model.Employe;
 import com.ecoreno.model.Project;
-import com.ecoreno.model.ProjectStatus;
+import com.ecoreno.repository.ClientRepository;
+import com.ecoreno.repository.EmployeRepository;
+import com.ecoreno.repository.ProjectRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class ProjectService {
+    private final ProjectRepository projectRepository;
+    private final ClientRepository clientRepository;
+    private final EmployeRepository employeRepository;
 
-    private final List<Project> projects = new ArrayList<>();
-    private final AtomicLong sequence = new AtomicLong(1);
-
-    public ProjectService() {
-        projects.add(new Project(sequence.getAndIncrement(), "Rénovation cuisine", "Claire", 8500, "Modernisation d’une cuisine éco-responsable", "Faible émission", ProjectStatus.IN_PROGRESS));
-        projects.add(new Project(sequence.getAndIncrement(), "Isolation toiture", "Julien", 12000, "Amélioration thermique d’un logement", "Économie d’énergie", ProjectStatus.PLANNED));
+    public ProjectService(ProjectRepository projectRepository, ClientRepository clientRepository, EmployeRepository employeRepository) {
+        this.projectRepository = projectRepository;
+        this.clientRepository = clientRepository;
+        this.employeRepository = employeRepository;
     }
 
     public List<Project> findAll() {
-        return projects;
+        return projectRepository.findAll();
+    }
+
+    public List<Project> findCurrentEmployeProjects() {
+        return isCurrentUserAdmin() ? findAll() : projectRepository.findByEmploye(getCurrentEmploye());
+    }
+
+    private boolean isCurrentUserAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
     public Project findById(Long id) {
-        return projects.stream()
-                .filter(project -> project.getId().equals(id))
-                .findFirst()
+        return projectRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Projet introuvable avec l'id " + id));
     }
 
-    public Project save(Project project) {
-        Project saved = new Project(sequence.getAndIncrement(), project.getName(), project.getOwner(), project.getBudget(), project.getDescription(), project.getImpact(), project.getStatus());
-        projects.add(saved);
-        return saved;
+    public Project create(ProjectDto dto) {
+        Client client = clientRepository.findById(dto.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client introuvable avec l'id " + dto.clientId()));
+
+        Employe employe = dto.employeId() != null
+                ? employeRepository.findById(dto.employeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable avec l'id " + dto.employeId()))
+                : getCurrentEmploye();
+
+        Project project = new Project();
+        project.setName(dto.name());
+        project.setDescription(dto.description());
+        project.setTypeRenovation(dto.typeRenovation());
+        project.setStatus(dto.status());
+        project.setBudget(dto.budget());
+        project.setImpact(dto.impact() != null && !dto.impact().isBlank() ? dto.impact() : "Impact estimé à calculer");
+        project.setClient(client);
+        project.setEmploye(employe);
+        return projectRepository.save(project);
     }
 
-    public Project update(Long id, Project updatedProject) {
+    private Employe getCurrentEmploye() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null) {
+            throw new ResourceNotFoundException("Utilisateur non authentifié");
+        }
+        return employeRepository.findByNom(auth.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable pour l'utilisateur " + auth.getName()));
+    }
+
+    public Project update(Long id, ProjectDto dto) {
         Project existing = findById(id);
-        existing.setName(updatedProject.getName());
-        existing.setOwner(updatedProject.getOwner());
-        existing.setBudget(updatedProject.getBudget());
-        existing.setDescription(updatedProject.getDescription());
-        existing.setImpact(updatedProject.getImpact());
-        existing.setStatus(updatedProject.getStatus());
-        return existing;
+
+        Client client = clientRepository.findById(dto.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client introuvable avec l'id " + dto.clientId()));
+        Employe employe = employeRepository.findById(dto.employeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable avec l'id " + dto.employeId()));
+
+        existing.setName(dto.name());
+        existing.setClient(client);
+        existing.setBudget(dto.budget());
+        existing.setDescription(dto.description());
+        existing.setImpact(dto.impact());
+        existing.setStatus(dto.status());
+        existing.setEmploye(employe);
+        return projectRepository.save(existing);
     }
 }
