@@ -22,17 +22,17 @@ public class ProjectPageController {
 
     @GetMapping("/")
     public String projects(Model model) {
-        List<Project> projects = projectService.findAll();
+        List<Project> projects = projectService.findCurrentEmployeProjects();
         model.addAttribute("projects", projects);
-        String username = getCurrentUsername();
-        model.addAttribute(USERNAME, username);
+        model.addAttribute(USERNAME, getCurrentUsername());
+        model.addAttribute("role", getCurrentRole());
         return "projects";
     }
 
     @GetMapping("/projects/create")
     public String createProject(Model model) {
-        String username = getCurrentUsername();
-        model.addAttribute(USERNAME, username);
+        model.addAttribute(USERNAME, getCurrentUsername());
+        model.addAttribute("role", getCurrentRole());
         return "create-project";
     }
 
@@ -41,6 +41,7 @@ public class ProjectPageController {
         Project project = projectService.findById(id);
         model.addAttribute("project", project);
         model.addAttribute(USERNAME, getCurrentUsername());
+        model.addAttribute("role", getCurrentRole());
         return "update-project";
     }
 
@@ -55,5 +56,16 @@ public class ProjectPageController {
             return authentication.getName();
         }
         return "Utilisateur";
+    }
+
+    private String getCurrentRole() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            return authentication.getAuthorities().stream()
+                    .map(a -> a.getAuthority().replace("ROLE_", ""))
+                    .findFirst()
+                    .orElse("USER");
+        }
+        return "USER";
     }
 }
