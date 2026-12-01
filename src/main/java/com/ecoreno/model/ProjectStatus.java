@@ -1,7 +1,10 @@
 package com.ecoreno.model;
 
 public enum ProjectStatus {
+    RECEIVED,
+    QUALIFIED,
+    QUOTATION_SENT,
     PLANNED,
-    IN_PROGRESS,
-    COMPLETED
+    REJECTED,
+    COMPLETED,
 }
