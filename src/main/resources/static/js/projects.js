@@ -22,7 +22,7 @@ function renderProject(project) {
   titleGroup.append(title, editLink);
 
   const statusValue = project.status || 'PLANNED';
-  const labels = { PLANNED: 'Planifié', IN_PROGRESS: 'En cours', COMPLETED: 'Terminé' };
+  const labels = { RECEIVED: 'Reçu', QUALIFIED: 'Qualifié', QUOTATION_SENT: 'Devis envoyé', PLANNED: 'Planifié', REJECTED: 'Rejeté', COMPLETED: 'Terminé' };
 
   const status = document.createElement('span');
   status.className = 'badge status-' + statusValue.toLowerCase().replaceAll("_", '-');

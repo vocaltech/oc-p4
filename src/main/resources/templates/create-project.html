@@ -15,8 +15,13 @@
           <p>Créez un nouveau projet de rénovation écologique.</p>
         </div>
         <div class="top-right-actions">
-          <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-          <a href="/logout" class="btn btn-link" th:href="@{/logout}" aria-label="Déconnexion">Déconnexion</a>
+          <div class="user-info">
+            <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+            <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+          </div>
+          <form th:action="@{/logout}" method="post" style="display: inline;">
+              <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
+            </form>
         </div>
       </header>
 
@@ -28,7 +33,7 @@
             <input id="name" name="name" required />
 
             <label for="owner">Nom du client</label>
-            <input id="owner" name="owner" required />
+            <select id="owner" name="owner" required></select>
 
             <label for="budget">Budget</label>
             <input id="budget" name="budget" type="number" min="1" required />
@@ -36,11 +41,26 @@
             <label for="description">Description</label>
             <textarea id="description" name="description" rows="3"></textarea>
 
+            <label for="typeRenovation">Type de rénovation</label>
+            <select id="typeRenovation" name="typeRenovation" required>
+              <option value="ISOLATION">Isolation</option>
+              <option value="CHAUFFAGE">Chauffage</option>
+              <option value="VENTILATION">Ventilation</option>
+              <option value="MENUISERIES">Menuiseries</option>
+              <option value="AUTRE">Autre</option>
+            </select>
+
+            <label for="impact">Impact estimé</label>
+            <input id="impact" name="impact" placeholder="Impact estimé à calculer" />
+
             <label for="status">Statut</label>
             <select id="status" name="status">
+              <option value="RECEIVED">Reçu</option>
+              <option value="QUALIFIED">Qualifié</option>
+              <option value="QUOTATION_SENT">Devis envoyé</option>
               <option value="PLANNED">Planifié</option>
-              <option value="IN_PROGRESS">En cours</option>
               <option value="COMPLETED">Terminé</option>
+              <option value="REJECTED">Rejeté</option>
             </select>
 
             <div class="form-actions">

@@ -15,15 +15,20 @@
           <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
         </div>
         <div class="top-right-actions">
-          <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-          <a href="/logout" class="btn btn-link" th:href="@{/logout}" aria-label="Déconnexion">Déconnexion</a>
+          <div class="user-info">
+            <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+            <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+          </div>
+          <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
+          </form>
         </div>
       </header>
 
       <section class="card" aria-label="Projets">
         <div class="section-header">
           <h2>Projets récents</h2>
-          <a href="/projects/create" class="btn btn-primary" aria-label="+ Ajouter un projet">+ Ajouter un projet</a>
+          <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
         </div>
         <div id="project-list" class="project-list" aria-live="polite">
           <article class="project-item" th:each="project : ${projects}">
@@ -34,11 +39,43 @@
               </div>
               <span class="badge"
                     th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
-                    th:text="${project.status.toString() == 'PLANNED' ? 'Planifié' : (project.status.toString() == 'IN_PROGRESS' ? 'En cours' : 'Terminé')}">Planifié</span>
+                    th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
             </div>
-            <p class="muted" th:text="'Client : ' + ${project.owner}">Client : xxx</p>
-            <p th:text="'Budget : ' + ${project.budget} + ' €'">Budget : xxx</p>
-            <p th:text="'Description : ' + (${project.description} ?: 'À compléter')">Description : xxx</p>
+            <div class="project-item-meta">
+              <div class="meta-item">
+                <span class="meta-label">Client</span>
+                <span class="meta-value" th:text="${project.client.nom}">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Utilisateur</span>
+                <span class="meta-value" th:text="${project.employe.nom}">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Budget</span>
+                <span class="meta-value" th:text="${project.budget} + ' €'">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Type de rénovation</span>
+                <span class="meta-value"
+                      th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[project.typeRenovation.toString()] }">Isolation</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Créé le</span>
+                <span class="meta-value" th:text="${#strings.replace(#strings.substring(project.dateCreation.toString(), 0, 16), 'T', ' ')}">2026-12-01 13:12</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Modifié le</span>
+                <span class="meta-value" th:text="${#strings.replace(#strings.substring(project.dateMaj.toString(), 0, 16), 'T', ' ')}">2026-12-01 13:12</span>
+              </div>
+              <div class="meta-item full">
+                <span class="meta-label">Impact</span>
+                <span class="meta-value" th:text="${project.impact ?: 'Non défini'}">—</span>
+              </div>
+              <div class="meta-item full">
+                <span class="meta-label">Description</span>
+                <span class="meta-value" th:text="${project.description ?: 'À compléter'}">—</span>
+              </div>
+            </div>
           </article>
 
           <p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "Ajouter un projet" pour commencer.</p>
@@ -46,6 +83,5 @@
       </section>
     </main>
 
-    <script src="/js/projects.js"></script>
   </body>
 </html>
