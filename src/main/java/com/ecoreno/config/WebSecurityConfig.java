@@ -19,6 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class WebSecurityConfig {
     private static final String[] WHITE_LIST_URL = {
             "/login",
+            "/logout-success",
             "/api/auth/login",
             "/v3/api-docs/**",
             "/swagger-ui/**",
@@ -46,8 +47,18 @@ public class WebSecurityConfig {
                 )
 
                 .httpBasic(Customizer.withDefaults())
+
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/logout-success")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                )
+
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(WHITE_LIST_URL).permitAll()
+                        //.requestMatchers(HttpMethod.PUT, "/api/demandes/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated()
                 );
 
@@ -61,8 +72,11 @@ public class WebSecurityConfig {
 
     @Bean
     UserDetailsService userDetailsService(PasswordEncoder encoder) {
-        String password = encoder.encode("password");
-        UserDetails user = User.withUsername("user").password(password).roles("USER").build();
-        return new InMemoryUserDetailsManager(user);
+        String password = encoder.encode("pass_staff");
+        UserDetails user = User.withUsername("john_user").password(password).roles("USER").build();
+
+        password = encoder.encode("pass_admin");
+        UserDetails admin = User.withUsername("jane_admin").password(password).roles("ADMIN").build();
+        return new InMemoryUserDetailsManager(user, admin);
     }
 }
