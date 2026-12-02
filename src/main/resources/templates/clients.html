@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Liste des clients EcoReno" />
+    <title>EcoReno — Clients</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div class="header-content">
+          <h1>EcoReno</h1>
+          <p>Gérez vos clients de rénovation écologique avec une interface simple et accessible.</p>
+        </div>
+        <div class="top-right-actions">
+          <div class="user-info">
+            <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+            <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+          </div>
+          <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
+          </form>
+        </div>
+      </header>
+
+      <section class="card" aria-label="Clients">
+        <div class="section-header">
+          <h2>Clients</h2>
+          <a th:href="@{/}" class="btn btn-link" aria-label="Gérer les demandes">Gérer les demandes</a>
+          <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="Créer un client" style="width: fit-content;">+ Créer un client</button>
+        </div>
+        <div id="client-list" class="project-list" aria-live="polite">
+          <article class="project-item" th:each="client : ${clients}">
+            <div class="project-item-header">
+              <div class="project-item-title">
+                <h3 th:text="${client.nom}">Nom du client</h3>
+              </div>
+            </div>
+            <div class="project-item-meta">
+              <div class="meta-item">
+                <span class="meta-label">Email</span>
+                <span class="meta-value" th:text="${client.email}">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Téléphone</span>
+                <span class="meta-value" th:text="${client.telephone ?: '—'}">—</span>
+              </div>
+              <div class="meta-item full">
+                <span class="meta-label">Adresse</span>
+                <span class="meta-value" th:text="${client.adresseLogement}">—</span>
+              </div>
+            </div>
+          </article>
+
+          <p class="muted empty-state" th:if="${#lists.isEmpty(clients)}">Aucun client pour le moment. Cliquez sur "Créer un client" pour commencer.</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="client-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <h2 id="client-modal-title">Créer un client</h2>
+        <form id="client-form">
+          <label for="client-nom">Nom</label>
+          <input id="client-nom" name="nom" required />
+
+          <label for="client-email">Email</label>
+          <input id="client-email" name="email" type="email" required />
+
+          <label for="client-telephone">Téléphone</label>
+          <input id="client-telephone" name="telephone" />
+
+          <label for="client-adresse">Adresse du logement</label>
+          <textarea id="client-adresse" name="adresseLogement" rows="2" required></textarea>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="client-cancel">Annuler</button>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="/js/clients.js"></script>
+  </body>
+</html>
