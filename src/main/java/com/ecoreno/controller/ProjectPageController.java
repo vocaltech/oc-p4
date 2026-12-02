@@ -1,6 +1,7 @@
 package com.ecoreno.controller;
 
 import com.ecoreno.model.Project;
+import com.ecoreno.model.ProjectStatus;
 import com.ecoreno.service.ProjectService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,6 +41,7 @@ public class ProjectPageController {
     public String updateProject(@PathVariable Long id, Model model) {
         Project project = projectService.findById(id);
         model.addAttribute("project", project);
+        model.addAttribute("allowedStatus", project.getStatus().allowedNext());
         model.addAttribute(USERNAME, getCurrentUsername());
         model.addAttribute("role", getCurrentRole());
         return "update-project";
