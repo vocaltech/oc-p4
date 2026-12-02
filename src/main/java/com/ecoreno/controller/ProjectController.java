@@ -12,8 +12,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.ErrorResponse;
@@ -27,7 +25,6 @@ import java.util.Map;
 @Tag(name = "project-controller", description = "List, create and update renovation projects")
 @SecurityRequirement(name = "basicAuth")
 public class ProjectController {
-    private static final Logger logger = LoggerFactory.getLogger(ProjectController.class);
     private final ProjectService projectService;
 
     public ProjectController(ProjectService projectService) {
@@ -83,6 +80,12 @@ public class ProjectController {
     @PutMapping("/demandes/{id}")
     public Project updateProject(@PathVariable Long id, @Valid @RequestBody ProjectDto projectDto) {
         return projectService.update(id, projectDto);
+    }
+
+    @DeleteMapping("/demandes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProject(@PathVariable Long id) {
+        projectService.delete(id);
     }
 
     @GetMapping("/csrf-token")
