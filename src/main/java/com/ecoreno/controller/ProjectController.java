@@ -64,6 +64,22 @@ public class ProjectController {
      * @return - The project details
      */
     @GetMapping("/demandes/{id}")
+    @Operation(summary = "Get project by ID")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Project found",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Project.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Project not found",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized request",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
     public Project getProject(
             @PathVariable
             @Parameter(description = "The demand ID")
@@ -73,22 +89,81 @@ public class ProjectController {
 
     @PostMapping("/demandes")
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Create a new project")
+    @ApiResponse(
+            responseCode = "201",
+            description = "Project created",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Project.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Invalid input",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized request",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
     public Project createProject(@Valid @RequestBody ProjectDto projectDto) {
         return projectService.create(projectDto);
     }
 
     @PutMapping("/demandes/{id}")
+    @Operation(summary = "Update a project")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Project updated",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Project.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Invalid input",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Project not found",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized request",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
     public Project updateProject(@PathVariable Long id, @Valid @RequestBody ProjectDto projectDto) {
         return projectService.update(id, projectDto);
     }
 
     @DeleteMapping("/demandes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete a project")
+    @ApiResponse(
+            responseCode = "204",
+            description = "Project deleted"
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Project not found",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized request",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+    )
     public void deleteProject(@PathVariable Long id) {
         projectService.delete(id);
     }
 
     @GetMapping("/csrf-token")
+    @Operation(summary = "Get CSRF token")
+    @SecurityRequirement // This endpoint is publicly available
+    @ApiResponse(
+            responseCode = "200",
+            description = "CSRF token",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Map.class))
+    )
     public Map<String, String> csrfToken(HttpServletRequest request) {
         CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
         return Map.of(
