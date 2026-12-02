@@ -5,6 +5,7 @@ import com.ecoreno.exception.ResourceNotFoundException;
 import com.ecoreno.model.Client;
 import com.ecoreno.model.Employe;
 import com.ecoreno.model.Project;
+import com.ecoreno.model.ProjectStatus;
 import com.ecoreno.repository.ClientRepository;
 import com.ecoreno.repository.EmployeRepository;
 import com.ecoreno.repository.ProjectRepository;
@@ -58,7 +59,7 @@ public class ProjectService {
         project.setName(dto.name());
         project.setDescription(dto.description());
         project.setTypeRenovation(dto.typeRenovation());
-        project.setStatus(dto.status());
+        project.setStatus(parseStatusOrDefault(dto.status(), ProjectStatus.RECEIVED));
         project.setBudget(dto.budget());
         project.setImpact(dto.impact() != null && !dto.impact().isBlank() ? dto.impact() : "Impact estimé à calculer");
         project.setClient(client);
@@ -88,8 +89,27 @@ public class ProjectService {
         existing.setBudget(dto.budget());
         existing.setDescription(dto.description());
         existing.setImpact(dto.impact());
-        existing.setStatus(dto.status());
         existing.setEmploye(employe);
+
+        if (dto.status() != null && !dto.status().isBlank()) {
+            ProjectStatus target = ProjectStatus.valueOf(dto.status());
+            if (!existing.getStatus().canTransitionTo(target)) {
+                throw new IllegalStateException("Transition interdite : " + existing.getStatus() + " -> " + target);
+            }
+            existing.setStatus(target);
+        }
         return projectRepository.save(existing);
+    }
+
+    private static ProjectStatus parseStatusOrDefault(String status, ProjectStatus defaultStatus) {
+        if (status == null || status.isBlank()) {
+            return defaultStatus;
+        }
+        return ProjectStatus.valueOf(status);
+    }
+
+    public void delete(Long id) {
+        Project existing = findById(id);
+        projectRepository.delete(existing);
     }
 }
