@@ -1,7 +1,6 @@
 package com.ecoreno.controller;
 
 import com.ecoreno.model.Project;
-import com.ecoreno.model.ProjectStatus;
 import com.ecoreno.service.ProjectService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
