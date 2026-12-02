@@ -91,14 +91,14 @@
                       th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
                       th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
               </label>
-              <select id="status" name="status">
-                <option value="RECEIVED" th:selected="${project.status.toString() == 'RECEIVED'}">Reçu</option>
-                <option value="QUALIFIED" th:selected="${project.status.toString() == 'QUALIFIED'}">Qualifié</option>
-                <option value="QUOTATION_SENT" th:selected="${project.status.toString() == 'QUOTATION_SENT'}">Devis envoyé</option>
-                <option value="PLANNED" th:selected="${project.status.toString() == 'PLANNED'}">Planifié</option>
-                <option value="COMPLETED" th:selected="${project.status.toString() == 'COMPLETED'}">Terminé</option>
-                <option value="REJECTED" th:selected="${project.status.toString() == 'REJECTED'}">Rejeté</option>
+              <select id="status" name="status" th:if="${not #lists.isEmpty(allowedStatus)}">
+                <option value="" th:selected="true">— Sans changement —</option>
+                <option th:each="s : ${allowedStatus}"
+                        th:value="${s}"
+                        th:selected="${project.status.toString() == s.toString()}"
+                        th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Statut</option>
               </select>
+              <input type="hidden" name="status" th:value="${project.status}" th:if="${#lists.isEmpty(allowedStatus)}" />
             </fieldset>
 
             <div class="form-actions">

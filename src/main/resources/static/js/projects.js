@@ -1,60 +1,67 @@
-const list = document.getElementById('project-list');
+(function () {
+  'use strict';
 
-function renderProject(project) {
-  const item = document.createElement('article');
-  item.className = 'project-item';
+  const modal = document.getElementById('delete-modal');
+  const overlay = modal?.querySelector('.modal-overlay');
+  const projectNameEl = document.getElementById('delete-project-name');
+  const confirmBtn = document.getElementById('delete-confirm');
+  const cancelBtn = document.getElementById('delete-cancel');
+  let projectIdToDelete = null;
 
-  const header = document.createElement('div');
-  header.className = 'project-item-header';
-
-  const titleGroup = document.createElement('div');
-  titleGroup.className = 'project-item-title';
-
-  const title = document.createElement('h3');
-  title.textContent = project.name;
-
-  const editLink = document.createElement('a');
-  editLink.className = 'edit-link';
-  editLink.href = '/projects/' + project.id + '/update';
-  editLink.textContent = 'Modifier';
-  editLink.setAttribute('aria-label', 'Modifier le projet');
-
-  titleGroup.append(title, editLink);
-
-  const statusValue = project.status || 'PLANNED';
-  const labels = { RECEIVED: 'Reçu', QUALIFIED: 'Qualifié', QUOTATION_SENT: 'Devis envoyé', PLANNED: 'Planifié', REJECTED: 'Rejeté', COMPLETED: 'Terminé' };
-
-  const status = document.createElement('span');
-  status.className = 'badge status-' + statusValue.toLowerCase().replaceAll("_", '-');
-  status.textContent = labels[statusValue] || statusValue;
-
-  header.append(titleGroup, status);
-
-  const owner = document.createElement('p');
-  owner.className = 'muted';
-  owner.textContent = 'Client : ' + project.owner;
-
-  const budget = document.createElement('p');
-  budget.textContent = 'Budget : ' + project.budget + ' €';
-
-  const description = document.createElement('p');
-  description.textContent = 'Description : ' + (project.description || 'À compléter');
-
-  item.append(header, owner, budget, description);
-  return item;
-}
-
-async function loadProjects() {
-  const response = await fetch('/api/projects');
-  const projects = await response.json();
-  list.innerHTML = '';
-
-  if (!projects.length) {
-    list.innerHTML = '<p class="muted empty-state">Aucun projet pour le moment. Cliquez sur "Ajouter un projet" pour commencer.</p>';
-    return;
+  function openModal(projectId, projectName) {
+    projectIdToDelete = projectId;
+    if (projectNameEl) projectNameEl.textContent = projectName;
+    if (modal) modal.classList.add('modal--open');
+    document.body.style.overflow = 'hidden';
   }
 
-  projects.forEach((project) => list.appendChild(renderProject(project)));
-}
+  function closeModal() {
+    if (modal) modal.classList.remove('modal--open');
+    document.body.style.overflow = '';
+    projectIdToDelete = null;
+  }
 
-await loadProjects();
+  async function deleteProject(id) {
+    try {
+      const resp = await fetch('/api/csrf-token');
+      const { token, header } = await resp.json();
+      const deleteResp = await fetch(`/api/demandes/${id}`, {
+        method: 'DELETE',
+        headers: {
+          [header]: token
+        },
+        credentials: 'same-origin'
+      });
+      if (!deleteResp.ok) {
+        const text = await deleteResp.text();
+        throw new Error(text || 'Suppression échouée');
+      }
+      closeModal();
+      const item = document.querySelector(`.project-item a.delete-link[data-project-id="${id}"]`);
+      if (item) item.closest('.project-item').remove();
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    const link = e.target.closest('a.delete-link');
+    if (link) {
+      e.preventDefault();
+      const id = link.dataset.projectId;
+      const name = link.dataset.projectName;
+      openModal(id, name);
+    }
+  });
+
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', function () {
+      if (projectIdToDelete != null) deleteProject(projectIdToDelete);
+    });
+  }
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  if (overlay) overlay.addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal && modal.classList.contains('modal--open')) closeModal();
+  });
+})();

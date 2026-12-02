@@ -36,6 +36,7 @@
               <div class="project-item-title">
                 <h3 th:text="${project.name}">Nom du projet</h3>
                 <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
+                <a class="delete-link" href="#" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</a>
               </div>
               <span class="badge"
                     th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
@@ -78,10 +79,24 @@
             </div>
           </article>
 
-          <p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "Ajouter un projet" pour commencer.</p>
+<p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "Ajouter un projet" pour commencer.</p>
         </div>
       </section>
     </main>
 
+    <div id="delete-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <h2 id="delete-modal-title">Confirmer la suppression</h2>
+        <p>Voulez-vous vraiment supprimer le projet <strong id="delete-project-name"></strong> ?</p>
+        <p class="muted">Cette action est irréversible.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="delete-cancel">Annuler</button>
+          <button type="button" class="btn btn-danger" id="delete-confirm">Supprimer</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/projects.js"></script>
   </body>
 </html>
