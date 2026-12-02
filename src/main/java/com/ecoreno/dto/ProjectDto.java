@@ -1,6 +1,5 @@
 package com.ecoreno.dto;
 
-import com.ecoreno.model.ProjectStatus;
 import com.ecoreno.model.TypeRenovation;
 
 public record ProjectDto(
@@ -8,7 +7,7 @@ public record ProjectDto(
         String name,
         String description,
         TypeRenovation typeRenovation,
-        ProjectStatus status,
+        String status,
         double budget,
         String impact,
         Long clientId,
