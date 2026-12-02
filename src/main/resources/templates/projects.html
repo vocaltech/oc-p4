@@ -2,6 +2,7 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Liste des projets EcoReno" />
     <title>EcoReno — Projets</title>
@@ -28,6 +29,7 @@
       <section class="card" aria-label="Projets">
         <div class="section-header">
           <h2>Projets récents</h2>
+          <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
           <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
         </div>
         <div id="project-list" class="project-list" aria-live="polite">
