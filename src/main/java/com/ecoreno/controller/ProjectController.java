@@ -55,7 +55,7 @@ public class ProjectController {
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
     )
     public List<Project> getProjects() {
-        return projectService.findAll();
+        return projectService.findCurrentEmployeProjects();
     }
 
     /**
