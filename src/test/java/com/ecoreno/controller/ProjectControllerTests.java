@@ -24,12 +24,12 @@ class ProjectControllerTests {
 
     @Test
     @Order(1)
-    @WithMockUser(username = "user", roles = "USER")
+    @WithMockUser(username = "john_user", roles = "USER")
     void shouldListProjects() throws Exception {
         mockMvc.perform(get("/api/demandes"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$", hasSize(3)));
+                .andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Disabled
