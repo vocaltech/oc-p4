@@ -50,6 +50,10 @@
         <option th:each="s : ${statuses}" th:value="${s}" th:selected="${filterStatus == s}"
                 th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Reçu</option>
       </select>
+      <label for="pageSize">Par page</label>
+      <select id="pageSize" name="size" onchange="this.form.submit()">
+        <option th:each="s : ${ {5, 10, 15, 20} }" th:value="${s}" th:selected="${page.size == s}" th:text="${s}">10</option>
+      </select>
     </form>
 
     <div id="project-list" aria-live="polite">
@@ -126,13 +130,13 @@
            th:href="@{/?(page=${page.number - 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
            th:text="'‹ Précédent'">‹ Précédent</a>
 
-        <span class="pagination-ellipsis" th:if="${page.number > 2}">…</span>
-        <a class="btn btn-link pagination-page" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
-           th:if="${i == 0 or i == page.totalPages - 1 or (i >= page.number - 1 and i <= page.number + 1)}"
+        <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number > 2}">…</span>
+        <a class="pagination-page" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+           th:if="${page.totalPages <= 7 or i == 0 or i == page.totalPages - 1 or (i >= page.number - 1 and i <= page.number + 1)}"
            th:classappend="${page.number == i} ? 'active' : ''"
            th:href="@{/?(page=${i}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
            th:text="${i + 1}">1</a>
-        <span class="pagination-ellipsis" th:if="${page.number < page.totalPages - 2}">…</span>
+        <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number < page.totalPages - 2}">…</span>
 
         <a class="btn btn-link pagination-link" th:if="${page.hasNext}"
            th:href="@{/?(page=${page.number + 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
