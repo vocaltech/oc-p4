@@ -28,33 +28,33 @@
   </header>
 
   <section class="card" aria-label="Projets">
-    <div class="section-header">
-      <h2>Projets récents</h2>
-      <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
-      <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
+    <div class="card-toolbar">
+      <form class="filters" th:action="@{/}" method="get" aria-label="Filtres">
+        <span class="filters-title">Filtrer par :</span>
+        <input type="hidden" name="sortBy" th:value="${sortBy}" />
+        <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
+        <label for="filterType">Type</label>
+        <select id="filterType" name="type" onchange="this.form.submit()">
+          <option value="">Tous les types</option>
+          <option th:each="t : ${types}" th:value="${t}" th:selected="${filterType == t}"
+                  th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[t.toString()] }">Isolation</option>
+        </select>
+        <label for="filterStatus">Statut</label>
+        <select id="filterStatus" name="status" onchange="this.form.submit()">
+          <option value="">Tous les statuts</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:selected="${filterStatus == s}"
+                  th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Reçu</option>
+        </select>
+        <input type="hidden" name="size" th:value="${page.size}" />
+      </form>
+
+      <div class="section-header">
+        <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
+        <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
+      </div>
     </div>
 
-    <form class="filters" th:action="@{/}" method="get" aria-label="Filtres">
-      <span class="filters-title">Filtrer par :</span>
-      <input type="hidden" name="sortBy" th:value="${sortBy}" />
-      <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
-      <label for="filterType">Type</label>
-      <select id="filterType" name="type" onchange="this.form.submit()">
-        <option value="">Tous les types</option>
-        <option th:each="t : ${types}" th:value="${t}" th:selected="${filterType == t}"
-                th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[t.toString()] }">Isolation</option>
-      </select>
-      <label for="filterStatus">Statut</label>
-      <select id="filterStatus" name="status" onchange="this.form.submit()">
-        <option value="">Tous les statuts</option>
-        <option th:each="s : ${statuses}" th:value="${s}" th:selected="${filterStatus == s}"
-                th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Reçu</option>
-      </select>
-      <label for="pageSize">Par page</label>
-      <select id="pageSize" name="size" onchange="this.form.submit()">
-        <option th:each="s : ${ {5, 10, 15, 20} }" th:value="${s}" th:selected="${page.size == s}" th:text="${s}">10</option>
-      </select>
-    </form>
+    <h2>Projets récents</h2>
 
     <div id="project-list" aria-live="polite">
       <div class="table-wrapper" th:if="${!#lists.isEmpty(projects)}">
@@ -62,7 +62,7 @@
           <caption class="sr-only">Liste des projets de rénovation</caption>
           <thead>
             <tr>
-              <th scope="col">Projet</th>
+              <th scope="col">Nom du Projet</th>
               <th scope="col" class="col-status">Statut</th>
               <th scope="col">Client</th>
               <th scope="col">Utilisateur</th>
@@ -80,7 +80,7 @@
                 <a class="sort-link" th:href="@{/?(sortBy=dateMaj, sortDirection=${nextSortDirection})}" th:text="${ 'Modifié le' }">Modifié le</a>
                 <span class="sort-arrow" th:if="${sortBy == 'dateMaj'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
               </th>
-              <th scope="col" class="col-actions">Actions</th>
+              <th scope="col" class="col-actions"></th>
             </tr>
           </thead>
           <tbody>
@@ -122,6 +122,17 @@
 
       <nav class="pagination" th:if="${page != null && page.totalElements > 0}" aria-label="Pagination">
         <span class="pagination-info" th:text="${'Page ' + (page.number + 1) + ' sur ' + page.totalPages + ' (' + page.totalElements + ' projets)'}">Page 1 sur 10 (50 projets)</span>
+
+        <form class="pagination-size" th:action="@{/}" method="get" aria-label="Taille de page">
+          <input type="hidden" name="type" th:value="${filterType}" />
+          <input type="hidden" name="status" th:value="${filterStatus}" />
+          <input type="hidden" name="sortBy" th:value="${sortBy}" />
+          <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
+          <label for="pageSize" class="pagination-size-label">Items par page</label>
+          <select id="pageSize" name="size" onchange="this.form.submit()">
+            <option th:each="s : ${ {5, 10, 15, 20} }" th:value="${s}" th:selected="${page.size == s}" th:text="${s}">10</option>
+          </select>
+        </form>
 
         <a class="btn btn-link pagination-link" th:if="${!page.first}"
            th:href="@{/?(page=0, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
