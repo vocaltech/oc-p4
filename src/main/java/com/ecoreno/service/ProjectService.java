@@ -35,7 +35,22 @@ public class ProjectService {
     }
 
     public List<Project> findCurrentEmployeProjects() {
-        return isCurrentUserAdmin() ? findAll() : projectRepository.findByEmploye(getCurrentEmploye());
+        return findCurrentEmployeProjects("dateMaj", "desc");
+    }
+
+    public List<Project> findCurrentEmployeProjects(String sortBy, String sortDirection) {
+        Specification<Project> spec = Specification.allOf(
+                ProjectSpecifications.hasTypeRenovation(null),
+                ProjectSpecifications.hasStatus(null));
+
+        if (!isCurrentUserAdmin()) {
+            Employe employe = getCurrentEmploye();
+            spec = spec.and(ProjectSpecifications.hasEmploye(employe));
+        }
+
+        String validatedSortBy = validateSortBy(sortBy);
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        return projectRepository.findAll(spec, Sort.by(direction, validatedSortBy));
     }
 
     public Page<Project> findCurrentEmployeProjects(TypeRenovation type, ProjectStatus status, int page, int size, String sortBy, String sortDirection) {

@@ -115,6 +115,27 @@
   text-align: center;
 }
 
+.sort-link {
+  font-size: 0.68rem;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sort-link:hover {
+  text-decoration: underline;
+  color: var(--accent);
+}
+
+.sort-arrow {
+  font-size: 0.55rem;
+  color: var(--muted);
+  line-height: 1;
+}
+
 .row-actions {
   display: inline-flex;
   align-items: center;

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -21,11 +22,16 @@ public class ProjectPageController {
     }
 
     @GetMapping("/")
-    public String projects(Model model) {
-        List<Project> projects = projectService.findCurrentEmployeProjects();
+    public String projects(Model model,
+                           @RequestParam(defaultValue = "dateMaj") String sortBy,
+                           @RequestParam(defaultValue = "desc") String sortDirection) {
+        List<Project> projects = projectService.findCurrentEmployeProjects(sortBy, sortDirection);
         model.addAttribute("projects", projects);
         model.addAttribute(USERNAME, getCurrentUsername());
         model.addAttribute("role", getCurrentRole());
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDirection", sortDirection);
+        model.addAttribute("nextSortDirection", "desc".equalsIgnoreCase(sortDirection) ? "asc" : "desc");
         return "projects";
     }
 

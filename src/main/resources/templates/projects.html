@@ -43,11 +43,20 @@
               <th scope="col" class="col-status">Statut</th>
               <th scope="col">Client</th>
               <th scope="col">Utilisateur</th>
-              <th scope="col" class="col-numeric">Budget</th>
+              <th scope="col" class="col-numeric">
+                <a class="sort-link" th:href="@{/?(sortBy=budget, sortDirection=${nextSortDirection})}" th:text="${ 'Budget' }">Budget</a>
+                <span class="sort-arrow" th:if="${sortBy == 'budget'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
+              </th>
               <th scope="col">Type</th>
               <th scope="col">Impact</th>
-              <th scope="col">Créé le</th>
-              <th scope="col">Modifié le</th>
+              <th scope="col" class="col-date">
+                <a class="sort-link" th:href="@{/?(sortBy=dateCreation, sortDirection=${nextSortDirection})}" th:text="${ 'Créé le' }">Créé le</a>
+                <span class="sort-arrow" th:if="${sortBy == 'dateCreation'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
+              </th>
+              <th scope="col" class="col-date">
+                <a class="sort-link" th:href="@{/?(sortBy=dateMaj, sortDirection=${nextSortDirection})}" th:text="${ 'Modifié le' }">Modifié le</a>
+                <span class="sort-arrow" th:if="${sortBy == 'dateMaj'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
+              </th>
               <th scope="col" class="col-actions">Actions</th>
             </tr>
           </thead>
