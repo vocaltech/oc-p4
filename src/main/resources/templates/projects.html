@@ -33,6 +33,25 @@
       <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
       <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
     </div>
+
+    <form class="filters" th:action="@{/}" method="get" aria-label="Filtres">
+      <span class="filters-title">Filtrer par :</span>
+      <input type="hidden" name="sortBy" th:value="${sortBy}" />
+      <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
+      <label for="filterType">Type</label>
+      <select id="filterType" name="type" onchange="this.form.submit()">
+        <option value="">Tous les types</option>
+        <option th:each="t : ${types}" th:value="${t}" th:selected="${filterType == t}"
+                th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[t.toString()] }">Isolation</option>
+      </select>
+      <label for="filterStatus">Statut</label>
+      <select id="filterStatus" name="status" onchange="this.form.submit()">
+        <option value="">Tous les statuts</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:selected="${filterStatus == s}"
+                th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Reçu</option>
+      </select>
+    </form>
+
     <div id="project-list" aria-live="polite">
       <div class="table-wrapper" th:if="${!#lists.isEmpty(projects)}">
         <table class="project-table">

@@ -39,9 +39,14 @@ public class ProjectService {
     }
 
     public List<Project> findCurrentEmployeProjects(String sortBy, String sortDirection) {
+        return findCurrentEmployeProjects(null, null, sortBy, sortDirection);
+    }
+
+    public List<Project> findCurrentEmployeProjects(TypeRenovation type, ProjectStatus status,
+                                                    String sortBy, String sortDirection) {
         Specification<Project> spec = Specification.allOf(
-                ProjectSpecifications.hasTypeRenovation(null),
-                ProjectSpecifications.hasStatus(null));
+                ProjectSpecifications.hasTypeRenovation(type),
+                ProjectSpecifications.hasStatus(status));
 
         if (!isCurrentUserAdmin()) {
             Employe employe = getCurrentEmploye();

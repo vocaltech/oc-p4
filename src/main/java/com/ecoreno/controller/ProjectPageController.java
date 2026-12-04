@@ -1,6 +1,8 @@
 package com.ecoreno.controller;
 
 import com.ecoreno.model.Project;
+import com.ecoreno.model.ProjectStatus;
+import com.ecoreno.model.TypeRenovation;
 import com.ecoreno.service.ProjectService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,15 +25,21 @@ public class ProjectPageController {
 
     @GetMapping("/")
     public String projects(Model model,
+                           @RequestParam(required = false) TypeRenovation type,
+                           @RequestParam(required = false) ProjectStatus status,
                            @RequestParam(defaultValue = "dateMaj") String sortBy,
                            @RequestParam(defaultValue = "desc") String sortDirection) {
-        List<Project> projects = projectService.findCurrentEmployeProjects(sortBy, sortDirection);
+        List<Project> projects = projectService.findCurrentEmployeProjects(type, status, sortBy, sortDirection);
         model.addAttribute("projects", projects);
         model.addAttribute(USERNAME, getCurrentUsername());
         model.addAttribute("role", getCurrentRole());
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("sortDirection", sortDirection);
         model.addAttribute("nextSortDirection", "desc".equalsIgnoreCase(sortDirection) ? "asc" : "desc");
+        model.addAttribute("filterType", type);
+        model.addAttribute("filterStatus", status);
+        model.addAttribute("types", TypeRenovation.values());
+        model.addAttribute("statuses", ProjectStatus.values());
         return "projects";
     }
 
