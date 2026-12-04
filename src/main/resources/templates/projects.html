@@ -1,104 +1,109 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="robots" content="noindex" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Liste des projets EcoReno" />
-    <title>EcoReno — Projets</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}" />
-  </head>
-  <body>
-    <main class="page">
-      <header class="page-header">
-        <div class="header-content">
-          <h1>EcoReno</h1>
-          <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
-        </div>
-        <div class="top-right-actions">
-          <div class="user-info">
-            <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-            <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
-          </div>
-          <form th:action="@{/logout}" method="post" style="display: inline;">
-            <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
-          </form>
-        </div>
-      </header>
-
-      <section class="card" aria-label="Projets">
-        <div class="section-header">
-          <h2>Projets récents</h2>
-          <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
-          <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
-        </div>
-        <div id="project-list" class="project-list" aria-live="polite">
-          <article class="project-item" th:each="project : ${projects}">
-            <div class="project-item-header">
-              <div class="project-item-title">
-                <h3 th:text="${project.name}">Nom du projet</h3>
-                <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
-                <a class="delete-link" href="#" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</a>
-              </div>
-              <span class="badge"
-                    th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
-                    th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
-            </div>
-            <div class="project-item-meta">
-              <div class="meta-item">
-                <span class="meta-label">Client</span>
-                <span class="meta-value" th:text="${project.client.nom}">—</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Utilisateur</span>
-                <span class="meta-value" th:text="${project.employe.nom}">—</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Budget</span>
-                <span class="meta-value" th:text="${project.budget} + ' €'">—</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Type de rénovation</span>
-                <span class="meta-value"
-                      th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[project.typeRenovation.toString()] }">Isolation</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Créé le</span>
-                <span class="meta-value" th:text="${#strings.replace(#strings.substring(project.dateCreation.toString(), 0, 16), 'T', ' ')}">2026-12-01 13:12</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Modifié le</span>
-                <span class="meta-value" th:text="${#strings.replace(#strings.substring(project.dateMaj.toString(), 0, 16), 'T', ' ')}">2026-12-01 13:12</span>
-              </div>
-              <div class="meta-item full">
-                <span class="meta-label">Impact</span>
-                <span class="meta-value" th:text="${project.impact ?: 'Non défini'}">—</span>
-              </div>
-              <div class="meta-item full">
-                <span class="meta-label">Description</span>
-                <span class="meta-value" th:text="${project.description ?: 'À compléter'}">—</span>
-              </div>
-            </div>
-          </article>
-
-<p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "Ajouter un projet" pour commencer.</p>
-        </div>
-      </section>
-    </main>
-
-    <div id="delete-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-      <div class="modal-overlay"></div>
-      <div class="modal-content">
-        <h2 id="delete-modal-title">Confirmer la suppression</h2>
-        <p>Voulez-vous vraiment supprimer le projet <strong id="delete-project-name"></strong> ?</p>
-        <p class="muted">Cette action est irréversible.</p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" id="delete-cancel">Annuler</button>
-          <button type="button" class="btn btn-danger" id="delete-confirm">Supprimer</button>
-        </div>
-      </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Liste des projets EcoReno" />
+  <title>EcoReno — Projets</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link rel="stylesheet" th:href="@{/css/projects.css}" />
+</head>
+<body>
+<main class="page">
+  <header class="page-header">
+    <div class="header-content">
+      <h1>EcoReno</h1>
+      <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
     </div>
+    <div class="top-right-actions">
+      <div class="user-info">
+        <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+        <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+      </div>
+      <form th:action="@{/logout}" method="post" style="display: inline;">
+        <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
+      </form>
+    </div>
+  </header>
 
-    <script src="/js/projects.js"></script>
-  </body>
+  <section class="card" aria-label="Projets">
+    <div class="section-header">
+      <h2>Projets récents</h2>
+      <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
+      <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
+    </div>
+    <div id="project-list" aria-live="polite">
+      <div class="table-wrapper" th:if="${!#lists.isEmpty(projects)}">
+        <table class="project-table">
+          <caption class="sr-only">Liste des projets de rénovation</caption>
+          <thead>
+            <tr>
+              <th scope="col">Projet</th>
+              <th scope="col" class="col-status">Statut</th>
+              <th scope="col">Client</th>
+              <th scope="col">Utilisateur</th>
+              <th scope="col" class="col-numeric">Budget</th>
+              <th scope="col">Type</th>
+              <th scope="col">Impact</th>
+              <th scope="col">Créé le</th>
+              <th scope="col">Modifié le</th>
+              <th scope="col" class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="project-item" th:each="project : ${projects}">
+              <td class="cell-project">
+                <span class="project-name" th:text="${project.name}">Nom du projet</span>
+                <span class="project-desc" th:if="${project.description}" th:text="${project.description}">Description</span>
+              </td>
+              <td>
+                <span class="badge"
+                      th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
+                      th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
+              </td>
+              <td th:text="${project.client.nom}">—</td>
+              <td th:text="${project.employe.nom}">—</td>
+              <td class="col-numeric" th:text="${project.budget} + ' €'">—</td>
+              <td th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[project.typeRenovation.toString()] }">Isolation</td>
+              <td th:text="${project.impact ?: '—'}">—</td>
+              <td class="col-date">
+                <span class="date-main" th:text="${#strings.substring(project.dateCreation.toString(), 0, 10)}">2026-12-01</span>
+                <span class="date-time" th:text="${#strings.substring(project.dateCreation.toString(), 11, 19)}">13:12:45</span>
+              </td>
+              <td class="col-date">
+                <span class="date-main" th:text="${#strings.substring(project.dateMaj.toString(), 0, 10)}">2026-12-01</span>
+                <span class="date-time" th:text="${#strings.substring(project.dateMaj.toString(), 11, 19)}">13:12:45</span>
+              </td>
+              <td class="col-actions">
+                <div class="row-actions">
+                  <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
+                  <a class="delete-link" href="#" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "+ Nouvelle Demande" pour commencer.</p>
+    </div>
+  </section>
+</main>
+
+<div id="delete-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <h2 id="delete-modal-title">Confirmer la suppression</h2>
+    <p>Voulez-vous vraiment supprimer le projet <strong id="delete-project-name"></strong> ?</p>
+    <p class="muted">Cette action est irréversible.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="delete-cancel">Annuler</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/projects.js"></script>
+</body>
 </html>
