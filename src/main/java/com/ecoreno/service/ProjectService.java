@@ -2,13 +2,16 @@ package com.ecoreno.service;
 
 import com.ecoreno.dto.ProjectDto;
 import com.ecoreno.exception.ResourceNotFoundException;
-import com.ecoreno.model.Client;
-import com.ecoreno.model.Employe;
-import com.ecoreno.model.Project;
-import com.ecoreno.model.ProjectStatus;
+import com.ecoreno.model.*;
 import com.ecoreno.repository.ClientRepository;
 import com.ecoreno.repository.EmployeRepository;
 import com.ecoreno.repository.ProjectRepository;
+import com.ecoreno.repository.ProjectSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -33,6 +36,30 @@ public class ProjectService {
 
     public List<Project> findCurrentEmployeProjects() {
         return isCurrentUserAdmin() ? findAll() : projectRepository.findByEmploye(getCurrentEmploye());
+    }
+
+    public Page<Project> findCurrentEmployeProjects(TypeRenovation type, ProjectStatus status, int page, int size, String sortBy, String sortDirection) {
+        Specification<Project> spec = Specification.allOf(
+                ProjectSpecifications.hasTypeRenovation(type),
+                ProjectSpecifications.hasStatus(status));
+
+        if (!isCurrentUserAdmin()) {
+            Employe employe = getCurrentEmploye();
+            spec = spec.and(ProjectSpecifications.hasEmploye(employe));
+        }
+
+        String validatedSortBy = validateSortBy(sortBy);
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, validatedSortBy));
+
+        return projectRepository.findAll(spec, pageable);
+    }
+
+    private static String validateSortBy(String sortBy) {
+        return switch (sortBy) {
+            case "dateCreation", "dateMaj", "name", "id", "budget" -> sortBy;
+            default -> "dateMaj";
+        };
     }
 
     private boolean isCurrentUserAdmin() {

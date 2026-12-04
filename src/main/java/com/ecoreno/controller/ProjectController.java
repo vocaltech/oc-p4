@@ -2,6 +2,8 @@ package com.ecoreno.controller;
 
 import com.ecoreno.dto.ProjectDto;
 import com.ecoreno.model.Project;
+import com.ecoreno.model.ProjectStatus;
+import com.ecoreno.model.TypeRenovation;
 import com.ecoreno.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,12 +14,12 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -39,23 +41,35 @@ public class ProjectController {
     }
 
     /**
-     * List all projects
-     * @return A list of all projects
+     * List all projects with pagination, filtering and sorting
+     * @param type - Type of renovation filter
+     * @param status - Project status filter
+     * @param page - Page number (0-based)
+     * @param size - Page size
+     * @param sortBy - Field to sort by
+     * @param sortDirection - Sort direction (asc/desc)
+     * @return A page of projects
      */
     @GetMapping("/demandes")
-    @Operation(summary = "List all projects")
+    @Operation(summary = "List all projects with pagination and filtering")
     @ApiResponse(
             responseCode = "200",
-            description = "Liste des demandes",
-            content = @Content(mediaType = "application/json", schema = @Schema(implementation = List.class))
+            description = "Liste des demandes paginée",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Page.class))
     )
     @ApiResponse(
             responseCode = "401",
             description = "Unauthorized request",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
     )
-    public List<Project> getProjects() {
-        return projectService.findCurrentEmployeProjects();
+    public Page<Project> getProjects(
+            @Parameter(description = "Type of renovation") @RequestParam(required = false) TypeRenovation type,
+            @Parameter(description = "Project status") @RequestParam(required = false) ProjectStatus status,
+            @Parameter(description = "Page number (0-based)") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "Sort field") @RequestParam(defaultValue = "dateMaj") String sortBy,
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(defaultValue = "desc") String sortDirection) {
+        return projectService.findCurrentEmployeProjects(type, status, page, size, sortBy, sortDirection);
     }
 
     /**
