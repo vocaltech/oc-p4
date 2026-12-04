@@ -242,3 +242,54 @@
   background: #ffffff;
   padding: 8px 10px;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f4f9f6;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.pagination-info {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+.pagination-link,
+.pagination-page {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  white-space: nowrap;
+}
+
+.pagination-link:hover,
+.pagination-page:hover {
+  background: #f0f5f2;
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.pagination-page.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.pagination-ellipsis {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 6px 4px;
+  white-space: nowrap;
+}

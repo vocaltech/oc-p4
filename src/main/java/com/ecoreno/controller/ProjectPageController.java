@@ -4,6 +4,7 @@ import com.ecoreno.model.Project;
 import com.ecoreno.model.ProjectStatus;
 import com.ecoreno.model.TypeRenovation;
 import com.ecoreno.service.ProjectService;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -27,17 +28,20 @@ public class ProjectPageController {
     public String projects(Model model,
                            @RequestParam(required = false) TypeRenovation type,
                            @RequestParam(required = false) ProjectStatus status,
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(defaultValue = "10") int size,
                            @RequestParam(defaultValue = "dateMaj") String sortBy,
                            @RequestParam(defaultValue = "desc") String sortDirection) {
-        List<Project> projects = projectService.findCurrentEmployeProjects(type, status, sortBy, sortDirection);
-        model.addAttribute("projects", projects);
+        Page<Project> projectPage = projectService.findCurrentEmployeProjects(type, status, page, size, sortBy, sortDirection);
+        model.addAttribute("projects", projectPage.getContent());
+        model.addAttribute("page", projectPage);
         model.addAttribute(USERNAME, getCurrentUsername());
         model.addAttribute("role", getCurrentRole());
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("sortDirection", sortDirection);
         model.addAttribute("nextSortDirection", "desc".equalsIgnoreCase(sortDirection) ? "asc" : "desc");
-        model.addAttribute("filterType", type);
-        model.addAttribute("filterStatus", status);
+        model.addAttribute("filterType", type == null ? "" : type);
+        model.addAttribute("filterStatus", status == null ? "" : status);
         model.addAttribute("types", TypeRenovation.values());
         model.addAttribute("statuses", ProjectStatus.values());
         return "projects";
