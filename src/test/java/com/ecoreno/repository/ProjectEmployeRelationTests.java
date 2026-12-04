@@ -1,30 +1,18 @@
 package com.ecoreno.repository;
 
-import com.ecoreno.config.EncryptDecryptConverter;
 import com.ecoreno.model.*;
-import com.ecoreno.util.EncryptDecryptUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.persistence.autoconfigure.EntityScan;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@TestPropertySource(locations = "classpath:application-test.properties")
-@EnableAutoConfiguration
-@EntityScan(basePackages = "com.ecoreno.model")
-@EnableJpaRepositories(basePackages = "com.ecoreno.repository")
+@SpringBootTest
+@ActiveProfiles("test")
 class ProjectEmployeRelationTests {
 
     @Autowired
@@ -36,7 +24,7 @@ class ProjectEmployeRelationTests {
     @Autowired
     private ClientRepository clientRepository;
 
-@Test
+    @Test
     void whenSaveProjectWithEmploye_thenEmployeIdIsPersisted() {
         Employe employe = new Employe("Jean", "jean@ecoreno.com", "password123", Role.EMPLOYE);
         employeRepository.save(employe);
@@ -69,7 +57,7 @@ class ProjectEmployeRelationTests {
         clientRepository.save(client);
 
         Project project = new Project();
-        project.setName("Rénovation cuisine");
+        project.setName("Rénovation cuisine_2");
         project.setDescription("Isolation combles");
         project.setTypeRenovation(TypeRenovation.ISOLATION);
         project.setStatus(ProjectStatus.PLANNED);
@@ -147,18 +135,5 @@ class ProjectEmployeRelationTests {
             projectRepository.save(project);
             projectRepository.flush();
         }).isInstanceOf(Exception.class);
-    }
-
-    @Configuration
-    static class TestConfig {
-        @Bean
-        EncryptDecryptUtil encryptDecryptUtil() {
-            return new EncryptDecryptUtil();
-        }
-
-        @Bean
-        EncryptDecryptConverter encryptDecryptConverter(EncryptDecryptUtil util) {
-            return new EncryptDecryptConverter(util);
-        }
     }
 }
