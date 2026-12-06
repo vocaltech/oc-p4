@@ -7,6 +7,7 @@
     <meta name="description" content="Modifier un projet EcoReno" />
     <title>EcoReno — Modifier un projet</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/update-project.css}" />
   </head>
   <body>
     <main class="page">
@@ -29,78 +30,70 @@
       <section class="grid" aria-label="Modifier le projet">
         <div class="card">
           <h2 th:text="'Modifier le projet : ' + ${project.name}">Modifier le projet</h2>
-
-          <div class="project-info" aria-label="Informations du projet">
-            <h3>Informations du projet</h3>
-            <div class="info-grid">
-              <div class="info-item">
-                <span class="info-label">Nom du projet</span>
-                <span class="info-value" th:text="${project.name}">—</span>
-              </div>
-              <div class="info-item">
-                <span class="info-label">Client</span>
-                <span class="info-value" th:text="${project.client.nom}">—</span>
-              </div>
-              <div class="info-item">
-                <span class="info-label">Utilisateur</span>
-                <span class="info-value">
-                  <span class="badge user-badge" th:text="${project.employe.nom}">—</span>
-                  <select id="employeSelect" name="employeId" th:if="${role == 'ADMIN'}" class="form-control" style="margin-left: 8px;">
-                    <option value="">Chargement...</option>
-                  </select>
-                </span>
-              </div>
-              <div class="info-item">
-                <span class="info-label">Créé le</span>
-                <span class="info-value" th:text="${#strings.replace(#strings.substring(project.dateCreation.toString(), 0, 16), 'T', ' ')}">2026-12-01 13:12</span>
-              </div>
-              <div class="info-item">
-                <span class="info-label">Modifié le</span>
-                <span class="info-value" th:text="${#strings.replace(#strings.substring(project.dateMaj.toString(), 0, 16), 'T', ' ')}">2026-12-01 13:12</span>
-              </div>
-            </div>
-          </div>
-
           <form id="update-form" th:attr="data-project-id=${project.id}">
             <input type="hidden" name="name" th:value="${project.name}" />
             <input type="hidden" name="clientId" th:value="${project.client.id}" />
             <input type="hidden" name="employeId" th:if="${role != 'ADMIN'}" th:value="${project.employe.id}" />
 
-            <fieldset class="form-section">
-              <legend>Champs modifiables</legend>
+            <div class="form-row">
+              <div>
+                <label for="typeRenovation">Type de rénovation</label>
+                <select id="typeRenovation" name="typeRenovation" required>
+                  <option value="ISOLATION" th:selected="${project.typeRenovation.toString() == 'ISOLATION'}">Isolation</option>
+                  <option value="CHAUFFAGE" th:selected="${project.typeRenovation.toString() == 'CHAUFFAGE'}">Chauffage</option>
+                  <option value="VENTILATION" th:selected="${project.typeRenovation.toString() == 'VENTILATION'}">Ventilation</option>
+                  <option value="MENUISERIES" th:selected="${project.typeRenovation.toString() == 'MENUISERIES'}">Menuiseries</option>
+                  <option value="AUTRE" th:selected="${project.typeRenovation.toString() == 'AUTRE'}">Autre</option>
+                </select>
+              </div>
 
-              <label for="typeRenovation">Type de rénovation</label>
-              <select id="typeRenovation" name="typeRenovation" required>
-                <option value="ISOLATION" th:selected="${project.typeRenovation.toString() == 'ISOLATION'}">Isolation</option>
-                <option value="CHAUFFAGE" th:selected="${project.typeRenovation.toString() == 'CHAUFFAGE'}">Chauffage</option>
-                <option value="VENTILATION" th:selected="${project.typeRenovation.toString() == 'VENTILATION'}">Ventilation</option>
-                <option value="MENUISERIES" th:selected="${project.typeRenovation.toString() == 'MENUISERIES'}">Menuiseries</option>
-                <option value="AUTRE" th:selected="${project.typeRenovation.toString() == 'AUTRE'}">Autre</option>
-              </select>
+              <div>
+                <label for="impact">Impact estimé</label>
+                <input id="impact" name="impact" type="text" th:value="${project.impact}" />
+              </div>
 
-              <label for="impact">Impact estimé</label>
-              <textarea id="impact" name="impact" rows="3" th:text="${project.impact}"></textarea>
+              <div>
+                <label for="budget">Budget (€)</label>
+                <input id="budget" name="budget" type="number" min="1" th:value="${project.budget}" required />
+              </div>
+            </div>
 
-              <label for="budget">Budget (€)</label>
-              <input id="budget" name="budget" type="number" min="1" th:value="${project.budget}" required />
+            <div class="form-row form-row--two">
+              <div>
+                <label for="client">Client</label>
+                <span id="client" class="read-only-value" th:text="${project.client.nom}">—</span>
+              </div>
+              <div th:if="${role == 'ADMIN'}">
+                <div class="employe-label-row">
+                  <label for="employeSelect">Utilisateur</label>
+                  <span class="badge user-badge" th:text="${project.employe.nom}">Utilisateur</span>
+                </div>
+                <select id="employeSelect" name="employeId" class="form-control">
+                  <option value="">Chargement...</option>
+                </select>
+              </div>
+              <div th:if="${role != 'ADMIN'}">
+                <label for="employe">Utilisateur</label>
+                <span id="employe" class="read-only-value" th:text="${project.employe.nom}">—</span>
+              </div>
+            </div>
 
-              <label for="description">Description</label>
-              <textarea id="description" name="description" rows="4" th:text="${project.description}"></textarea>
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" th:text="${project.description}"></textarea>
 
-              <label for="status">Statut
-                <span class="badge"
-                      th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
-                      th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
-              </label>
-              <select id="status" name="status" th:if="${not #lists.isEmpty(allowedStatus)}">
-                <option value="" th:selected="true">— Sans changement —</option>
-                <option th:each="s : ${allowedStatus}"
-                        th:value="${s}"
-                        th:selected="${project.status.toString() == s.toString()}"
-                        th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Statut</option>
-              </select>
-              <input type="hidden" name="status" th:value="${project.status}" th:if="${#lists.isEmpty(allowedStatus)}" />
-            </fieldset>
+            <label for="status">Statut
+              <span class="badge"
+                    th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
+                    th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
+            </label>
+            <select id="status" name="status" th:if="${not #lists.isEmpty(allowedStatus)}">
+              <option value="" th:selected="true">— Sans changement —</option>
+              <option th:each="s : ${allowedStatus}"
+                      th:value="${s}"
+                      th:selected="${project.status.toString() == s.toString()}"
+                      th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Statut</option>
+            </select>
+            <input type="hidden" name="status" th:value="${project.status}" th:if="${#lists.isEmpty(allowedStatus)}" />
 
             <div class="form-actions">
               <a href="/" class="btn btn-secondary" th:href="@{/}" aria-label="Annuler">Annuler</a>
@@ -120,7 +113,7 @@
               <rect x="110" y="162" width="24" height="34" rx="2" fill="#2f7d5b" />
               <rect x="90" y="150" width="16" height="14" rx="2" fill="#a9d8c2" />
               <rect x="140" y="150" width="16" height="14" rx="2" fill="#a9d8c2" />
-              <path d="M156 96c14-14 34-10 38 8-18 8z" fill="#8fd6a8" />
+              <path d="M156 96c14-14 34-10 38 8-18 8-36 4-38-8z" fill="#8fd6a8" />
               <path d="M162 104c8-2 18-6 28-12" stroke="#2c7a58" stroke-width="2" stroke-linecap="round" />
               <g fill="#3f9d73">
                 <circle cx="46" cy="176" r="14" />
