@@ -18,6 +18,7 @@ public class ClientService {
     }
 
     public Client create(Client client) {
+        client.setNom(client.getNom());
         return clientRepository.save(client);
     }
 

@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +22,9 @@ public class Client {
 
     @Column(name = "nom", nullable = false)
     private String nom;
+
+    @Column(name = "nom_normalized", nullable = true)
+    private String nomNormalized;
 
     @Email
     @Column(name = "email", nullable = false)
@@ -44,5 +48,18 @@ public class Client {
         this.email = email;
         this.telephone = telephone;
         this.adresseLogement = adresseLogement;
+        this.nomNormalized = normalize(nom);
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+        this.nomNormalized = normalize(nom);
+    }
+
+    private static String normalize(String s) {
+        if (s == null) return "";
+        return Normalizer.normalize(s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase();
     }
 }
