@@ -7,6 +7,7 @@
     <meta name="description" content="Liste des clients EcoReno" />
     <title>EcoReno — Clients</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/clients.css}" />
   </head>
   <body>
     <main class="page">
@@ -27,35 +28,80 @@
       </header>
 
       <section class="card" aria-label="Clients">
-        <div class="section-header">
-          <h2>Clients</h2>
-          <a th:href="@{/}" class="btn btn-link" aria-label="Gérer les demandes">Gérer les demandes</a>
-          <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="Créer un client" style="width: fit-content;">+ Créer un client</button>
+        <div class="card-toolbar">
+          <div class="section-header">
+            <h2>Clients</h2>
+          </div>
+          <div class="section-header">
+            <a th:href="@{/}" class="btn btn-link" aria-label="Gérer les demandes">Gérer les demandes</a>
+            <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="Créer un client" style="width: fit-content;">+ Créer un client</button>
+          </div>
         </div>
-        <div id="client-list" class="project-list" aria-live="polite">
-          <article class="project-item" th:each="client : ${clients}">
-            <div class="project-item-header">
-              <div class="project-item-title">
-                <h3 th:text="${client.nom}">Nom du client</h3>
-              </div>
-            </div>
-            <div class="project-item-meta">
-              <div class="meta-item">
-                <span class="meta-label">Email</span>
-                <span class="meta-value" th:text="${client.email}">—</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Téléphone</span>
-                <span class="meta-value" th:text="${client.telephone ?: '—'}">—</span>
-              </div>
-              <div class="meta-item full">
-                <span class="meta-label">Adresse</span>
-                <span class="meta-value" th:text="${client.adresseLogement}">—</span>
-              </div>
-            </div>
-          </article>
 
-          <p class="muted empty-state" th:if="${#lists.isEmpty(clients)}">Aucun client pour le moment. Cliquez sur "Créer un client" pour commencer.</p>
+        <div id="client-list" aria-live="polite">
+          <div class="table-wrapper" th:if="${!#lists.isEmpty(clients)}">
+            <table class="client-table">
+              <caption class="sr-only">Liste des clients</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <a class="sort-link" th:href="@{/clients?(sortBy=nom, sortDirection=${nextSortDirection})}" th:text="${'Nom du client'}">Nom du client</a>
+                    <span class="sort-arrow" th:if="${sortBy == 'nom'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▲</span>
+                  </th>
+                  <th scope="col" class="col-email">Email</th>
+                  <th scope="col" class="col-phone">Téléphone</th>
+                  <th scope="col" class="col-address">Adresse</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="client-item" th:each="client : ${clients}">
+                  <td class="cell-client">
+                    <span class="client-name" th:text="${client.nom}">Nom du client</span>
+                  </td>
+                  <td class="col-email" th:text="${client.email}">—</td>
+                  <td class="col-phone" th:text="${client.telephone ?: '—'}">—</td>
+                  <td class="col-address" th:text="${client.adresseLogement}">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="muted empty-state" th:if="${#lists.isEmpty(clients)}">Aucun client pour le moment. Cliquez sur "+ Créer un client" pour commencer.</p>
+
+          <nav class="pagination" th:if="${page != null && page.totalElements > 0}" aria-label="Pagination">
+            <span class="pagination-info" th:text="${'Page ' + (page.number + 1) + ' sur ' + page.totalPages + ' (' + page.totalElements + ' clients)'}">Page 1 sur 10 (50 clients)</span>
+
+            <form class="pagination-size" th:action="@{/clients}" method="get" aria-label="Taille de page">
+              <input type="hidden" name="sortBy" th:value="${sortBy}" />
+              <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
+              <label for="pageSize" class="pagination-size-label">Items par page</label>
+              <select id="pageSize" name="size" onchange="this.form.submit()">
+                <option th:each="s : ${ {5, 10, 15, 20} }" th:value="${s}" th:selected="${page.size == s}" th:text="${s}">10</option>
+              </select>
+            </form>
+
+            <a class="btn btn-link pagination-link" th:if="${!page.first}"
+               th:href="@{/clients?(page=0, size=${page.size}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'«'">«</a>
+            <a class="btn btn-link pagination-link" th:if="${page.hasPrevious}"
+               th:href="@{/clients?(page=${page.number - 1}, size=${page.size}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'‹ Précédent'">‹ Précédent</a>
+
+            <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number > 2}">…</span>
+            <a class="pagination-page" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+               th:if="${page.totalPages <= 7 or i == 0 or i == page.totalPages - 1 or (i >= page.number - 1 and i <= page.number + 1)}"
+               th:classappend="${page.number == i} ? 'active' : ''"
+               th:href="@{/clients?(page=${i}, size=${page.size}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="${i + 1}">1</a>
+            <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number < page.totalPages - 2}">…</span>
+
+            <a class="btn btn-link pagination-link" th:if="${page.hasNext}"
+               th:href="@{/clients?(page=${page.number + 1}, size=${page.size}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'Suivant ›'">Suivant ›</a>
+            <a class="btn btn-link pagination-link" th:if="${!page.last}"
+               th:href="@{/clients?(page=${page.totalPages - 1}, size=${page.size}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'»'">»</a>
+          </nav>
         </div>
       </section>
     </main>
