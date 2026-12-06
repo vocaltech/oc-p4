@@ -7,6 +7,7 @@
     <meta name="description" content="Créer un projet EcoReno" />
     <title>EcoReno — Créer un projet</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/create-project.css}" />
   </head>
   <body>
     <main class="page">
@@ -30,29 +31,43 @@
         <div class="card">
           <h2>Créer un projet</h2>
           <form id="project-form">
-            <label for="name">Nom du projet</label>
-            <input id="name" name="name" required />
+            <div class="form-row">
+              <div>
+                <label for="name">Nom du projet</label>
+                <input id="name" name="name" required />
+              </div>
 
-            <label for="owner">Nom du client</label>
-            <select id="owner" name="owner" required></select>
+              <div>
+                <label for="typeRenovation">Type de rénovation</label>
+                <select id="typeRenovation" name="typeRenovation" required>
+                  <option value="ISOLATION">Isolation</option>
+                  <option value="CHAUFFAGE">Chauffage</option>
+                  <option value="VENTILATION">Ventilation</option>
+                  <option value="MENUISERIES">Menuiseries</option>
+                  <option value="AUTRE">Autre</option>
+                </select>
+              </div>
 
-            <label for="budget">Budget</label>
-            <input id="budget" name="budget" type="number" min="1" required />
+              <div>
+                <label for="budget">Budget</label>
+                <input id="budget" name="budget" type="number" min="1" required />
+              </div>
+            </div>
+
+            <div class="form-row form-row--two">
+              <div>
+                <label for="owner">Nom du client</label>
+                <select id="owner" name="owner" required></select>
+              </div>
+
+              <div>
+                <label for="impact">Impact estimé</label>
+                <input id="impact" name="impact" placeholder="Ex: économie d'énergie" />
+              </div>
+            </div>
 
             <label for="description">Description</label>
             <textarea id="description" name="description" rows="3"></textarea>
-
-            <label for="typeRenovation">Type de rénovation</label>
-            <select id="typeRenovation" name="typeRenovation" required>
-              <option value="ISOLATION">Isolation</option>
-              <option value="CHAUFFAGE">Chauffage</option>
-              <option value="VENTILATION">Ventilation</option>
-              <option value="MENUISERIES">Menuiseries</option>
-              <option value="AUTRE">Autre</option>
-            </select>
-
-            <label for="impact">Impact estimé</label>
-            <input id="impact" name="impact" placeholder="Impact estimé à calculer" />
 
             <label for="status">Statut</label>
             <select id="status" name="status">

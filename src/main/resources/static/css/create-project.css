@@ -1,0 +1,95 @@
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.form-row--two {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.form-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-row > div > input,
+.form-row > div > select {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-row > label {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .form-row,
+  .form-row--two {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-row,
+  .form-row--two {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .top-right-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+  }
+
+  .user-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-welcome {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .btn,
+  .form-actions button {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .eco-panel {
+    min-height: 240px;
+    padding: 24px;
+  }
+
+  .eco-panel-illustration {
+    width: min(100%, 200px);
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 16px;
+  }
+
+  .eco-panel-tagline {
+    font-size: 1rem;
+  }
+}
