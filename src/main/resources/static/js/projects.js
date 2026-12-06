@@ -63,5 +63,9 @@
   if (overlay) overlay.addEventListener('click', closeModal);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && modal && modal.classList.contains('modal--open')) closeModal();
+
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.help-trigger:focus').forEach(btn => btn.blur());
+    }
   });
 })();

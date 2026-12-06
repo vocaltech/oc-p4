@@ -80,14 +80,25 @@
                 <a class="sort-link" th:href="@{/?(sortBy=dateMaj, sortDirection=${nextSortDirection})}" th:text="${ 'Modifié le' }">Modifié le</a>
                 <span class="sort-arrow" th:if="${sortBy == 'dateMaj'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
               </th>
-              <th scope="col" class="col-actions"></th>
             </tr>
           </thead>
           <tbody>
             <tr class="project-item" th:each="project : ${projects}">
               <td class="cell-project">
-                <span class="project-name" th:text="${project.name}">Nom du projet</span>
-                <span class="project-desc" th:if="${project.description}" th:text="${project.description}">Description</span>
+                <div class="project-cell-content">
+                  <div class="project-text">
+                    <span class="project-name" th:text="${project.name}">Nom du projet</span><span class="project-help" th:if="${project.description}">
+                      <button type="button" class="help-trigger" aria-label="Afficher la description du projet" th:attr="aria-describedby='project-desc-' + ${project.id}">
+                        <span class="information-icon" aria-hidden="true">i</span>
+                      </button>
+                      <span class="project-desc" role="tooltip" th:id="'project-desc-' + ${project.id}" th:text="${project.description}">Description</span>
+                    </span>
+                  </div>
+                  <div class="row-actions">
+                    <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
+                    <a class="delete-link" href="#" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</a>
+                  </div>
+                </div>
               </td>
               <td>
                 <span class="badge"
@@ -106,12 +117,6 @@
               <td class="col-date">
                 <span class="date-main" th:text="${#strings.substring(project.dateMaj.toString(), 0, 10)}">2026-12-01</span>
                 <span class="date-time" th:text="${#strings.substring(project.dateMaj.toString(), 11, 19)}">13:12:45</span>
-              </td>
-              <td class="col-actions">
-                <div class="row-actions">
-                  <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
-                  <a class="delete-link" href="#" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</a>
-                </div>
               </td>
             </tr>
           </tbody>
