@@ -6,16 +6,6 @@
   const form = document.getElementById('client-form');
   const createBtn = document.getElementById('create-client-btn');
   const cancelBtn = document.getElementById('client-cancel');
-
-  function escapeHtml(value) {
-    return String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
   function openModal() {
     if (modal) modal.classList.add('modal--open');
     document.body.style.overflow = 'hidden';
@@ -50,7 +40,7 @@
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
   if (overlay) overlay.addEventListener('click', closeModal);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && modal && modal.classList.contains('modal--open')) closeModal();
+    if (e.key === 'Escape' && modal?.classList.contains('modal--open')) closeModal();
   });
 
   if (form) {
