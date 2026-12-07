@@ -85,7 +85,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="project-item" th:each="project : ${projects}">
+            <tr class="project-item" th:each="project : ${projects}" tabindex="0">
               <td class="cell-project">
                 <div class="project-cell-content">
                   <div class="project-text">
@@ -97,8 +97,8 @@
                     </span>
                   </div>
                   <div class="row-actions">
-                    <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
-                    <a class="delete-link" href="#" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</a>
+<a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
+<button type="button" class="delete-link" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</button>
                   </div>
                 </div>
               </td>

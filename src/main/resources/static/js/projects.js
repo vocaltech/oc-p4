@@ -7,18 +7,29 @@
   const confirmBtn = document.getElementById('delete-confirm');
   const cancelBtn = document.getElementById('delete-cancel');
   let projectIdToDelete = null;
+  let triggerElement = null;
 
-  function openModal(projectId, projectName) {
+  function openModal(projectId, projectName, trigger) {
     projectIdToDelete = projectId;
+    triggerElement = trigger;
     if (projectNameEl) projectNameEl.textContent = projectName;
     if (modal) modal.classList.add('modal--open');
     document.body.style.overflow = 'hidden';
+
+    if (cancelBtn) {
+      cancelBtn.focus();
+    }
   }
 
   function closeModal() {
     if (modal) modal.classList.remove('modal--open');
     document.body.style.overflow = '';
     projectIdToDelete = null;
+
+    if (triggerElement) {
+      triggerElement.focus();
+      triggerElement = null;
+    }
   }
 
   async function deleteProject(id) {
@@ -38,7 +49,7 @@
         return;
       }
       closeModal();
-      const item = document.querySelector(`.project-item a.delete-link[data-project-id="${id}"]`);
+      const item = document.querySelector(`.project-item button.delete-link[data-project-id="${id}"]`);
       if (item) item.closest('.project-item').remove();
     } catch (err) {
       alert('Erreur : ' + err.message);
@@ -46,12 +57,11 @@
   }
 
   document.addEventListener('click', function (e) {
-    const link = e.target.closest('a.delete-link');
-    if (link) {
-      e.preventDefault();
-      const id = link.dataset.projectId;
-      const name = link.dataset.projectName;
-      openModal(id, name);
+    const btn = e.target.closest('button.delete-link');
+    if (btn) {
+      const id = btn.dataset.projectId;
+      const name = btn.dataset.projectName;
+      openModal(id, name, btn);
     }
   });
 
@@ -63,11 +73,31 @@
   }
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
   if (overlay) overlay.addEventListener('click', closeModal);
+
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && modal?.classList.contains('modal--open')) closeModal();
+    if (!modal?.classList.contains('modal--open')) return;
 
     if (e.key === 'Escape') {
-      document.querySelectorAll('.help-trigger:focus').forEach(btn => btn.blur());
+      closeModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = modal.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
