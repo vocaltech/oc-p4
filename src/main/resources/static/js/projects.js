@@ -1,4 +1,4 @@
-(function () {
+(function async () {
   'use strict';
 
   const modal = document.getElementById('delete-modal');
@@ -34,7 +34,8 @@
       });
       if (!deleteResp.ok) {
         const text = await deleteResp.text();
-        throw new Error(text || 'Suppression échouée');
+        alert('Erreur : ' + (text || 'Suppression échouée'));
+        return;
       }
       closeModal();
       const item = document.querySelector(`.project-item a.delete-link[data-project-id="${id}"]`);
@@ -56,13 +57,14 @@
 
   if (confirmBtn) {
     confirmBtn.addEventListener('click', function () {
-      if (projectIdToDelete != null) deleteProject(projectIdToDelete);
+      if (projectIdToDelete != null)
+        void deleteProject(projectIdToDelete);
     });
   }
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
   if (overlay) overlay.addEventListener('click', closeModal);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && modal && modal.classList.contains('modal--open')) closeModal();
+    if (e.key === 'Escape' && modal?.classList.contains('modal--open')) closeModal();
 
     if (e.key === 'Escape') {
       document.querySelectorAll('.help-trigger:focus').forEach(btn => btn.blur());
