@@ -1,3 +1,7 @@
+:root {
+  --sticky-header-height: 150px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -10,9 +14,24 @@
   border: 0;
 }
 
+.page-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  padding-bottom: 24px;
+}
+
+.card-toolbar {
+  background: #ffffff;
+  width: calc(100% + 40px);
+  margin: 0 -20px 0 -20px;
+  padding: 20px 20px 24px 20px;
+  box-sizing: border-box;
+}
+
 .table-wrapper {
   width: 100%;
-  overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: #fbfdfb;
@@ -21,14 +40,24 @@
 .project-table {
   width: 100%;
   min-width: 1080px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.9rem;
+}
+
+.project-table thead th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.project-table thead th:last-child {
+  border-top-right-radius: 12px;
 }
 
 .project-table thead th {
   position: sticky;
-  top: 0;
-  z-index: 2;
+  top: var(--sticky-header-height);
+  z-index: 15;
+  box-shadow: 0 1px 0 var(--border);
   background: #f0f5f2;
   color: var(--muted);
   font-size: 0.68rem;
@@ -36,6 +65,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   text-align: left;
+  vertical-align: middle;
   padding: 12px 14px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
@@ -428,7 +458,7 @@
 }
 
 .card > h2 {
-  margin: 8px 0 12px;
+  margin: 12px 0 12px 0;
 }
 
 .card-toolbar {
@@ -437,14 +467,13 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
 }
 
 .card-toolbar .filters {
   flex: 1 1 auto;
   margin: 0;
   padding: 0;
-  background: transparent;
+  background: #ffffff;
   border-bottom: none;
 }
 
@@ -460,5 +489,14 @@
   }
   .card-toolbar .section-header {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 1150px) {
+  .table-wrapper {
+    overflow-x: auto;
+  }
+  .project-table thead th {
+    position: static;
   }
 }

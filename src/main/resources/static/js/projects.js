@@ -68,4 +68,46 @@
       document.querySelectorAll('.help-trigger:focus').forEach(btn => btn.blur());
     }
   });
+
+  const headerWrap = document.querySelector('.page-header-sticky');
+
+  if (headerWrap) {
+    function setStickyHeaderHeight() {
+      document.documentElement.style.setProperty(
+        '--sticky-header-height',
+        headerWrap.offsetHeight + 'px'
+      );
+    }
+    setStickyHeaderHeight();
+    window.addEventListener('resize', setStickyHeaderHeight);
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(setStickyHeaderHeight).observe(headerWrap);
+    }
+
+    const cardEl = headerWrap.nextElementSibling;
+    const toolbarEl = cardEl?.querySelector('.card-toolbar');
+
+    if (cardEl) {
+      function setCardMaxHeight() {
+        const available = window.innerHeight - headerWrap.offsetHeight - 48;
+        cardEl.style.setProperty('--card-max-height', Math.max(available, 200) + 'px');
+      }
+
+      function setToolbarHeight() {
+        if (toolbarEl) {
+          document.documentElement.style.setProperty('--toolbar-height', toolbarEl.offsetHeight + 'px');
+        }
+      }
+
+      setCardMaxHeight();
+      setToolbarHeight();
+      window.addEventListener('resize', setCardMaxHeight);
+      window.addEventListener('resize', setToolbarHeight);
+
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(setCardMaxHeight).observe(headerWrap);
+        if (toolbarEl) new ResizeObserver(setToolbarHeight).observe(toolbarEl);
+      }
+    }
+  }
 })();

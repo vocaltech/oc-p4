@@ -11,21 +11,23 @@
 </head>
 <body>
 <main class="page">
-  <header class="page-header">
-    <div class="header-content">
-      <h1>EcoReno</h1>
-      <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
-    </div>
-    <div class="top-right-actions">
-      <div class="user-info">
-        <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-        <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+  <div class="page-header-sticky">
+    <header class="page-header">
+      <div class="header-content">
+        <h1>EcoReno</h1>
+        <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
       </div>
-      <form th:action="@{/logout}" method="post" style="display: inline;">
-        <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
-      </form>
-    </div>
-  </header>
+      <div class="top-right-actions">
+        <div class="user-info">
+          <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+          <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+        </div>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+          <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
+        </form>
+      </div>
+    </header>
+  </div>
 
   <section class="card" aria-label="Projets">
     <div class="card-toolbar">
