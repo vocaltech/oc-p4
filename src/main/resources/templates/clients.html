@@ -34,7 +34,7 @@
           </div>
           <div class="section-header">
             <a th:href="@{/}" class="btn btn-link" aria-label="Gérer les demandes">Gérer les demandes</a>
-            <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="Créer un client" style="width: fit-content;">+ Créer un client</button>
+            <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="+ Créer un client" style="width: fit-content;">+ Créer un client</button>
           </div>
         </div>
 
@@ -106,7 +106,7 @@
       </section>
     </main>
 
-    <div id="client-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
+    <dialog id="client-modal" class="modal" aria-labelledby="client-modal-title">
       <div class="modal-overlay"></div>
       <div class="modal-content">
         <h2 id="client-modal-title">Créer un client</h2>
@@ -129,7 +129,7 @@
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
 
     <script src="/js/clients.js"></script>
   </body>
