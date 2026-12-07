@@ -167,18 +167,18 @@
   </section>
 </main>
 
-<div id="delete-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+<dialog id="delete-modal" class="modal" aria-modal="true" aria-labelledby="delete-modal-title">
   <div class="modal-overlay"></div>
   <div class="modal-content">
     <h2 id="delete-modal-title">Confirmer la suppression</h2>
-    <p>Voulez-vous vraiment supprimer le projet <strong id="delete-project-name"></strong> ?</p>
+    <p>Voulez-vous vraiment supprimer le projet<strong id="delete-project-name"></strong> ?</p>
     <p class="muted">Cette action est irréversible.</p>
     <div class="modal-actions">
       <button type="button" class="btn btn-secondary" id="delete-cancel">Annuler</button>
       <button type="button" class="btn btn-danger" id="delete-confirm">Supprimer</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script src="/js/projects.js"></script>
 </body>
