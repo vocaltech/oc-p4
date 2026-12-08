@@ -1,185 +1,172 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="robots" content="noindex" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Liste des projets EcoReno" />
-  <title>EcoReno — Liste des projets</title>
-  <link rel="stylesheet" th:href="@{/css/style.css}" />
-  <link rel="stylesheet" th:href="@{/css/projects.css}" />
-</head>
-<body>
-<main class="page">
-  <div class="page-header-sticky">
-    <header class="page-header">
-      <div class="header-content">
-        <h1>EcoReno</h1>
-        <p>Suivez vos projets de rénovation écologique avec une interface simple et accessible.</p>
-      </div>
-      <div class="top-right-actions">
-        <div class="user-info">
-          <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-          <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Liste des projets EcoReno" />
+    <title>EcoReno — Liste des projets</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/nav.css}" />
+    <link rel="stylesheet" th:href="@{/css/projects.css}" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+    <main class="page" id="main-content">
+      <header th:replace="~{fragments/nav :: main-nav('projects')}"></header>
+
+      <section class="card" aria-label="Projets">
+
+        <div class="card-toolbar">
+          <form class="filters" th:action="@{/}" method="get" aria-label="Filtres">
+            <span class="filters-title">Filtrer par :</span>
+            <input type="hidden" name="sortBy" th:value="${sortBy}" />
+            <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
+            <label for="filterType">Type</label>
+            <select id="filterType" name="type" onchange="this.form.submit()">
+              <option value="">Tous les types</option>
+              <option th:each="t : ${types}" th:value="${t}" th:selected="${filterType == t}"
+                      th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[t.toString()] }">Isolation</option>
+            </select>
+            <label for="filterStatus">Statut</label>
+            <select id="filterStatus" name="status" onchange="this.form.submit()">
+              <option value="">Tous les statuts</option>
+              <option th:each="s : ${statuses}" th:value="${s}" th:selected="${filterStatus == s}"
+                      th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Reçu</option>
+            </select>
+            <input type="hidden" name="size" th:value="${page.size}" />
+          </form>
         </div>
-        <form th:action="@{/logout}" method="post" style="display: inline;">
-          <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
-        </form>
+
+        <div class="card-toolbar">
+          <div class="projects-section">
+            <h1>Liste des projets</h1>
+            <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
+          </div>
+        </div>
+
+        <div id="project-list" aria-live="polite">
+          <div class="table-wrapper" th:if="${!#lists.isEmpty(projects)}">
+            <table class="project-table">
+              <caption class="sr-only">Liste des projets de rénovation</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nom du Projet</th>
+                  <th scope="col" class="col-status">Statut</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Utilisateur</th>
+                  <th scope="col" class="col-numeric">
+                    <a class="sort-link" th:href="@{/?(sortBy=budget, sortDirection=${nextSortDirection})}" th:text="${ 'Budget' }">Budget</a>
+                    <span class="sort-arrow" th:if="${sortBy == 'budget'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
+                  </th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Impact</th>
+                  <th scope="col" class="col-date">
+                    <a class="sort-link" th:href="@{/?(sortBy=dateCreation, sortDirection=${nextSortDirection})}" th:text="${ 'Créé le' }">Créé le</a>
+                    <span class="sort-arrow" th:if="${sortBy == 'dateCreation'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
+                  </th>
+                  <th scope="col" class="col-date">
+                    <a class="sort-link" th:href="@{/?(sortBy=dateMaj, sortDirection=${nextSortDirection})}" th:text="${ 'Modifié le' }">Modifié le</a>
+                    <span class="sort-arrow" th:if="${sortBy == 'dateMaj'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="project-item" th:each="project : ${projects}" tabindex="0">
+                  <td class="cell-project">
+                    <div class="project-cell-content">
+                      <div class="project-text">
+                        <span class="project-name" th:text="${project.name}">Nom du projet</span><span class="project-help" th:if="${project.description}">
+                          <button type="button" class="help-trigger" aria-label="Afficher la description du projet" th:attr="aria-describedby='project-desc-' + ${project.id}">
+                            <span class="information-icon" aria-hidden="true">i</span>
+                          </button>
+                          <span class="project-desc" role="tooltip" th:id="'project-desc-' + ${project.id}" th:text="${project.description}">Description</span>
+                        </span>
+                      </div>
+                      <div class="row-actions">
+                        <a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
+                        <button type="button" class="delete-link" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</button>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge"
+                          th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
+                          th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
+                  </td>
+                  <td th:text="${project.client.nom}">—</td>
+                  <td th:text="${project.employe.nom}">—</td>
+                  <td class="col-numeric" th:text="${project.budget} + ' €'">—</td>
+                  <td th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[project.typeRenovation.toString()] }">Isolation</td>
+                  <td th:text="${project.impact ?: '—'}">—</td>
+                  <td class="col-date">
+                    <span class="date-main" th:text="${#strings.substring(project.dateCreation.toString(), 0, 10)}">2026-12-01</span>
+                    <span class="date-time" th:text="${#strings.substring(project.dateCreation.toString(), 11, 19)}">13:12:45</span>
+                  </td>
+                  <td class="col-date">
+                    <span class="date-main" th:text="${#strings.substring(project.dateMaj.toString(), 0, 10)}">2026-12-01</span>
+                    <span class="date-time" th:text="${#strings.substring(project.dateMaj.toString(), 11, 19)}">13:12:45</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "+ Nouvelle Demande" pour commencer.</p>
+
+          <nav class="pagination" th:if="${page != null && page.totalElements > 0}" aria-label="Pagination">
+            <span class="pagination-info" th:text="${'Page ' + (page.number + 1) + ' sur ' + page.totalPages + ' (' + page.totalElements + ' projets)'}">Page 1 sur 10 (50 projets)</span>
+
+            <form class="pagination-size" th:action="@{/}" method="get" aria-label="Taille de page">
+              <input type="hidden" name="type" th:value="${filterType}" />
+              <input type="hidden" name="status" th:value="${filterStatus}" />
+              <input type="hidden" name="sortBy" th:value="${sortBy}" />
+              <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
+              <label for="pageSize" class="pagination-size-label">Items par page</label>
+              <select id="pageSize" name="size" onchange="this.form.submit()">
+                <option th:each="s : ${ {5, 10, 15, 20} }" th:value="${s}" th:selected="${page.size == s}" th:text="${s}">10</option>
+              </select>
+            </form>
+
+            <a class="btn btn-link pagination-link" th:if="${!page.first}"
+               th:href="@{/?(page=0, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'«'">«</a>
+            <a class="btn btn-link pagination-link" th:if="${page.hasPrevious}"
+               th:href="@{/?(page=${page.number - 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'‹ Précédent'">‹ Précédent</a>
+
+            <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number > 2}">…</span>
+            <a class="pagination-page" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+               th:if="${page.totalPages <= 7 or i == 0 or i == page.totalPages - 1 or (i >= page.number - 1 and i <= page.number + 1)}"
+               th:classappend="${page.number == i} ? 'active' : ''"
+               th:href="@{/?(page=${i}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="${i + 1}">1</a>
+            <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number < page.totalPages - 2}">…</span>
+
+            <a class="btn btn-link pagination-link" th:if="${page.hasNext}"
+               th:href="@{/?(page=${page.number + 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'Suivant ›'">Suivant ›</a>
+            <a class="btn btn-link pagination-link" th:if="${!page.last}"
+               th:href="@{/?(page=${page.totalPages - 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
+               th:text="'»'">»</a>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="delete-modal" class="modal" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <h2 id="delete-modal-title">Confirmer la suppression</h2>
+        <p>Voulez-vous vraiment supprimer le projet&nbsp;<strong id="delete-project-name"></strong> ?</p>
+        <p class="muted">Cette action est irréversible.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="delete-cancel">Annuler</button>
+          <button type="button" class="btn btn-danger" id="delete-confirm">Supprimer</button>
+        </div>
       </div>
-    </header>
-  </div>
+    </dialog>
 
-  <section class="card" aria-label="Projets">
-    <div class="card-toolbar">
-      <form class="filters" th:action="@{/}" method="get" aria-label="Filtres">
-        <span class="filters-title">Filtrer par :</span>
-        <input type="hidden" name="sortBy" th:value="${sortBy}" />
-        <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
-        <label for="filterType">Type</label>
-        <select id="filterType" name="type" onchange="this.form.submit()">
-          <option value="">Tous les types</option>
-          <option th:each="t : ${types}" th:value="${t}" th:selected="${filterType == t}"
-                  th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[t.toString()] }">Isolation</option>
-        </select>
-        <label for="filterStatus">Statut</label>
-        <select id="filterStatus" name="status" onchange="this.form.submit()">
-          <option value="">Tous les statuts</option>
-          <option th:each="s : ${statuses}" th:value="${s}" th:selected="${filterStatus == s}"
-                  th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Reçu</option>
-        </select>
-        <input type="hidden" name="size" th:value="${page.size}" />
-      </form>
-
-      <div class="section-header">
-        <a th:href="@{/clients}" class="btn btn-link" aria-label="Gérer les clients">Gérer les clients</a>
-        <a href="/projects/create" class="btn btn-primary" aria-label="+ Nouvelle Demande">+ Nouvelle Demande</a>
-      </div>
-    </div>
-
-    <h2>Projets récents</h2>
-
-    <div id="project-list" aria-live="polite">
-      <div class="table-wrapper" th:if="${!#lists.isEmpty(projects)}">
-        <table class="project-table">
-          <caption class="sr-only">Liste des projets de rénovation</caption>
-          <thead>
-            <tr>
-              <th scope="col">Nom du Projet</th>
-              <th scope="col" class="col-status">Statut</th>
-              <th scope="col">Client</th>
-              <th scope="col">Utilisateur</th>
-              <th scope="col" class="col-numeric">
-                <a class="sort-link" th:href="@{/?(sortBy=budget, sortDirection=${nextSortDirection})}" th:text="${ 'Budget' }">Budget</a>
-                <span class="sort-arrow" th:if="${sortBy == 'budget'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
-              </th>
-              <th scope="col">Type</th>
-              <th scope="col">Impact</th>
-              <th scope="col" class="col-date">
-                <a class="sort-link" th:href="@{/?(sortBy=dateCreation, sortDirection=${nextSortDirection})}" th:text="${ 'Créé le' }">Créé le</a>
-                <span class="sort-arrow" th:if="${sortBy == 'dateCreation'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
-              </th>
-              <th scope="col" class="col-date">
-                <a class="sort-link" th:href="@{/?(sortBy=dateMaj, sortDirection=${nextSortDirection})}" th:text="${ 'Modifié le' }">Modifié le</a>
-                <span class="sort-arrow" th:if="${sortBy == 'dateMaj'}" th:text="${sortDirection == 'asc' ? '▲' : '▼'}">▼</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="project-item" th:each="project : ${projects}" tabindex="0">
-              <td class="cell-project">
-                <div class="project-cell-content">
-                  <div class="project-text">
-                    <span class="project-name" th:text="${project.name}">Nom du projet</span><span class="project-help" th:if="${project.description}">
-                      <button type="button" class="help-trigger" aria-label="Afficher la description du projet" th:attr="aria-describedby='project-desc-' + ${project.id}">
-                        <span class="information-icon" aria-hidden="true">i</span>
-                      </button>
-                      <span class="project-desc" role="tooltip" th:id="'project-desc-' + ${project.id}" th:text="${project.description}">Description</span>
-                    </span>
-                  </div>
-                  <div class="row-actions">
-<a class="edit-link" th:href="@{/projects/{id}/update(id=${project.id})}" aria-label="Modifier le projet">Modifier</a>
-<button type="button" class="delete-link" th:data-project-id="${project.id}" th:data-project-name="${project.name}" aria-label="Supprimer le projet">Supprimer</button>
-                  </div>
-                </div>
-              </td>
-              <td>
-                <span class="badge"
-                      th:classappend="'status-' + ${#strings.replace(#strings.toLowerCase(project.status.toString()), '_', '-')}"
-                      th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[project.status.toString()] }">Planifié</span>
-              </td>
-              <td th:text="${project.client.nom}">—</td>
-              <td th:text="${project.employe.nom}">—</td>
-              <td class="col-numeric" th:text="${project.budget} + ' €'">—</td>
-              <td th:text="${ { 'ISOLATION': 'Isolation', 'CHAUFFAGE': 'Chauffage', 'VENTILATION': 'Ventilation', 'MENUISERIES': 'Menuiseries', 'AUTRE': 'Autre' }[project.typeRenovation.toString()] }">Isolation</td>
-              <td th:text="${project.impact ?: '—'}">—</td>
-              <td class="col-date">
-                <span class="date-main" th:text="${#strings.substring(project.dateCreation.toString(), 0, 10)}">2026-12-01</span>
-                <span class="date-time" th:text="${#strings.substring(project.dateCreation.toString(), 11, 19)}">13:12:45</span>
-              </td>
-              <td class="col-date">
-                <span class="date-main" th:text="${#strings.substring(project.dateMaj.toString(), 0, 10)}">2026-12-01</span>
-                <span class="date-time" th:text="${#strings.substring(project.dateMaj.toString(), 11, 19)}">13:12:45</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p class="muted empty-state" th:if="${#lists.isEmpty(projects)}">Aucun projet pour le moment. Cliquez sur "+ Nouvelle Demande" pour commencer.</p>
-
-      <nav class="pagination" th:if="${page != null && page.totalElements > 0}" aria-label="Pagination">
-        <span class="pagination-info" th:text="${'Page ' + (page.number + 1) + ' sur ' + page.totalPages + ' (' + page.totalElements + ' projets)'}">Page 1 sur 10 (50 projets)</span>
-
-        <form class="pagination-size" th:action="@{/}" method="get" aria-label="Taille de page">
-          <input type="hidden" name="type" th:value="${filterType}" />
-          <input type="hidden" name="status" th:value="${filterStatus}" />
-          <input type="hidden" name="sortBy" th:value="${sortBy}" />
-          <input type="hidden" name="sortDirection" th:value="${sortDirection}" />
-          <label for="pageSize" class="pagination-size-label">Items par page</label>
-          <select id="pageSize" name="size" onchange="this.form.submit()">
-            <option th:each="s : ${ {5, 10, 15, 20} }" th:value="${s}" th:selected="${page.size == s}" th:text="${s}">10</option>
-          </select>
-        </form>
-
-        <a class="btn btn-link pagination-link" th:if="${!page.first}"
-           th:href="@{/?(page=0, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
-           th:text="'«'">«</a>
-        <a class="btn btn-link pagination-link" th:if="${page.hasPrevious}"
-           th:href="@{/?(page=${page.number - 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
-           th:text="'‹ Précédent'">‹ Précédent</a>
-
-        <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number > 2}">…</span>
-        <a class="pagination-page" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
-           th:if="${page.totalPages <= 7 or i == 0 or i == page.totalPages - 1 or (i >= page.number - 1 and i <= page.number + 1)}"
-           th:classappend="${page.number == i} ? 'active' : ''"
-           th:href="@{/?(page=${i}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
-           th:text="${i + 1}">1</a>
-        <span class="pagination-ellipsis" th:if="${page.totalPages > 7 and page.number < page.totalPages - 2}">…</span>
-
-        <a class="btn btn-link pagination-link" th:if="${page.hasNext}"
-           th:href="@{/?(page=${page.number + 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
-           th:text="'Suivant ›'">Suivant ›</a>
-        <a class="btn btn-link pagination-link" th:if="${!page.last}"
-           th:href="@{/?(page=${page.totalPages - 1}, size=${page.size}, type=${filterType}, status=${filterStatus}, sortBy=${sortBy}, sortDirection=${sortDirection})}"
-           th:text="'»'">»</a>
-      </nav>
-    </div>
-  </section>
-</main>
-
-<dialog id="delete-modal" class="modal" aria-modal="true" aria-labelledby="delete-modal-title">
-  <div class="modal-overlay"></div>
-  <div class="modal-content">
-    <h2 id="delete-modal-title">Confirmer la suppression</h2>
-    <p>Voulez-vous vraiment supprimer le projet&nbsp;<strong id="delete-project-name"></strong> ?</p>
-    <p class="muted">Cette action est irréversible.</p>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" id="delete-cancel">Annuler</button>
-      <button type="button" class="btn btn-danger" id="delete-confirm">Supprimer</button>
-    </div>
-  </div>
-</dialog>
-
-<script src="/js/projects.js"></script>
-</body>
+    <script src="/js/projects.js"></script>
+  </body>
 </html>
