@@ -7,25 +7,13 @@
     <meta name="description" content="Modifier un projet EcoReno" />
     <title>EcoReno — Modifier un projet</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/nav.css}" />
     <link rel="stylesheet" th:href="@{/css/update-project.css}" />
   </head>
   <body>
-    <main class="page">
-      <header class="page-header">
-        <div class="header-content">
-          <h1>EcoReno</h1>
-          <p>Mettez à jour les informations de votre projet.</p>
-        </div>
-        <div class="top-right-actions">
-          <div class="user-info">
-            <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-            <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
-          </div>
-          <form th:action="@{/logout}" method="post" style="display: inline;">
-              <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
-            </form>
-        </div>
-      </header>
+<a href="#main-content" class="skip-link">Aller au contenu principal</a>
+    <main class="page" id="main-content">
+      <header th:replace="~{fragments/nav :: main-nav('update')}"></header>
 
       <section class="grid" aria-label="Modifier le projet">
         <div class="card">
