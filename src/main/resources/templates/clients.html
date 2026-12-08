@@ -7,34 +7,21 @@
     <meta name="description" content="Liste des clients EcoReno" />
     <title>EcoReno — Clients</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/nav.css}" />
     <link rel="stylesheet" th:href="@{/css/clients.css}" />
   </head>
   <body>
-    <main class="page">
-      <header class="page-header">
-        <div class="header-content">
-          <h1>EcoReno</h1>
-          <p>Gérez vos clients de rénovation écologique avec une interface simple et accessible.</p>
-        </div>
-        <div class="top-right-actions">
-          <div class="user-info">
-            <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
-            <span class="role-badge" th:classappend="'role-' + ${role?.toLowerCase() ?: 'user'}" th:text="${role ?: 'USER'}">USER</span>
-          </div>
-          <form th:action="@{/logout}" method="post" style="display: inline;">
-            <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
-          </form>
-        </div>
-      </header>
+<a href="#main-content" class="skip-link">Aller au contenu principal</a>
+    <main class="page" id="main-content">
+      <header th:replace="~{fragments/nav :: main-nav('clients')}"></header>
 
       <section class="card" aria-label="Clients">
         <div class="card-toolbar">
           <div class="section-header">
-            <h2>Clients</h2>
+            <h1>Liste des clients</h1>
           </div>
           <div class="section-header">
-            <a th:href="@{/}" class="btn btn-link" aria-label="Gérer les demandes">Gérer les demandes</a>
-            <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="+ Créer un client" style="width: fit-content;">+ Créer un client</button>
+            <button type="button" id="create-client-btn" class="btn btn-primary" aria-label="+ Nouveau client">+ Nouveau client</button>
           </div>
         </div>
 

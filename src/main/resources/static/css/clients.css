@@ -255,8 +255,8 @@
 .card-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 32px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
@@ -264,6 +264,10 @@
 .card-toolbar .section-header {
   flex: 0 0 auto;
   margin: 0;
+}
+
+#create-client-btn {
+  width: fit-content;
 }
 
 @media (max-width: 760px) {
@@ -274,4 +278,10 @@
   .card-toolbar .section-header {
     justify-content: flex-start;
   }
+}
+
+#client-modal .modal-content {
+  max-width: 700px !important;
+  width: 100% !important;
+  padding: 40px 32px !important;
 }
