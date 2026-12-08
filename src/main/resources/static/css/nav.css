@@ -1,0 +1,234 @@
+/* ==========================================================================
+   Navbar component (shared fragment: fragments/nav.html)
+   ========================================================================== */
+
+/* ---- Navbar shell ---- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 0;
+  background: var(--panel);
+  width: 100%;
+  padding: 16px 24px;
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--text);
+  white-space: nowrap;
+}
+.navbar-brand:hover {
+  color: var(--accent-dark);
+}
+.navbar-brand-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.navbar-tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* ---- Toggle (hamburger) — visible on mobile, hidden on desktop ---- */
+.navbar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+.navbar-toggle:hover {
+  border-color: var(--accent-dark);
+}
+.navbar-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.navbar-toggle-icon {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  position: relative;
+}
+.navbar-toggle-icon::before,
+.navbar-toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+}
+.navbar-toggle-icon::before { top: -6px; }
+.navbar-toggle-icon::after { bottom: -6px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Menu — hidden on mobile until opened; wraps onto the same line when open ---- */
+.navbar-menu {
+  display: none;
+  width: 100%;
+}
+.navbar-menu.open {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: auto;
+}
+.nav-list li {
+  width: auto;
+}
+.nav-list a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+}
+.nav-list a:hover {
+  background: #f0f5f2;
+  color: var(--accent-dark);
+}
+.nav-list a:focus-visible {
+  background: #f0f5f2;
+  color: var(--accent-dark);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nav-list .active {
+  border-bottom: 4px solid var(--accent-dark);
+  color: var(--accent-dark) !important;
+}
+.nav-list .active:hover {
+  background: transparent;
+  color: var(--accent-dark) !important;
+}
+
+/* ---- Actions (user + logout) — inside nav list, same line as links ---- */
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.nav-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  width: auto;
+  margin-left: auto;
+}
+.user-welcome {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  margin: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* ---- Desktop: horizontal navbar ---- */
+@media (min-width: 761px) {
+  .navbar-toggle {
+    display: none;
+  }
+  .navbar-menu {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+  }
+  .navbar-menu.open {
+    display: flex;
+  }
+  .nav-list {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 14px;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .nav-list li {
+    width: auto;
+  }
+  .nav-list a {
+    padding: 8px 12px;
+  }
+  .nav-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    width: auto;
+    margin-left: auto;
+    border-left: 1px solid var(--border);
+    padding-left: 16px;
+  }
+  .user-welcome {
+    text-align: right;
+  }
+}
+
+@media (max-width: 760px) {
+  .navbar-sticky {
+    position: static;
+    margin-bottom: 24px;
+  }
+}
