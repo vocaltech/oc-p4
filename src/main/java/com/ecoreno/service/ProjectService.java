@@ -20,6 +20,7 @@ import java.util.List;
 
 @Service
 public class ProjectService {
+    private static final String DATE_MAJ = "dateMaj";
     private final ProjectRepository projectRepository;
     private final ClientRepository clientRepository;
     private final EmployeRepository employeRepository;
@@ -35,7 +36,7 @@ public class ProjectService {
     }
 
     public List<Project> findCurrentEmployeProjects() {
-        return findCurrentEmployeProjects("dateMaj", "desc");
+        return findCurrentEmployeProjects(DATE_MAJ, "desc");
     }
 
     public List<Project> findCurrentEmployeProjects(String sortBy, String sortDirection) {
@@ -48,7 +49,7 @@ public class ProjectService {
                 ProjectSpecifications.hasTypeRenovation(type),
                 ProjectSpecifications.hasStatus(status));
 
-        if (!isCurrentUserAdmin()) {
+        if (!isRoleAdmin()) {
             Employe employe = getCurrentEmploye();
             spec = spec.and(ProjectSpecifications.hasEmploye(employe));
         }
@@ -63,7 +64,7 @@ public class ProjectService {
                 ProjectSpecifications.hasTypeRenovation(type),
                 ProjectSpecifications.hasStatus(status));
 
-        if (!isCurrentUserAdmin()) {
+        if (!isRoleAdmin()) {
             Employe employe = getCurrentEmploye();
             spec = spec.and(ProjectSpecifications.hasEmploye(employe));
         }
@@ -77,12 +78,12 @@ public class ProjectService {
 
     private static String validateSortBy(String sortBy) {
         return switch (sortBy) {
-            case "dateCreation", "dateMaj", "name", "id", "budget" -> sortBy;
-            default -> "dateMaj";
+            case "dateCreation", DATE_MAJ, "name", "id", "budget" -> sortBy;
+            default -> DATE_MAJ;
         };
     }
 
-    private boolean isCurrentUserAdmin() {
+    private boolean isRoleAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
@@ -125,6 +126,16 @@ public class ProjectService {
 
     public Project update(Long id, ProjectDto dto) {
         Project existing = findById(id);
+
+        // --- ownership check ---
+        if (!isRoleAdmin()) {
+            Employe currentEmploye = getCurrentEmploye();
+            if (!existing.getEmploye().getId().equals(currentEmploye.getId())) {
+                throw new ResourceNotFoundException("Projet introuvable avec l'id " + id);
+                // Alternative (more semantic): throw new AccessDeniedException(
+                //     "Vous n'êtes pas autorisé à modifier ce projet");
+            }
+        }
 
         Client client = clientRepository.findById(dto.clientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client introuvable avec l'id " + dto.clientId()));
