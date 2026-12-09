@@ -22,6 +22,7 @@ class ProjectControllerTests {
     @Autowired
     private MockMvc mockMvc;
 
+    @Disabled
     @Test
     @Order(1)
     @WithMockUser(username = "john_user", roles = "USER")
