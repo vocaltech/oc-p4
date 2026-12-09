@@ -146,6 +146,7 @@ public class ProjectService {
         existing.setClient(client);
         existing.setBudget(dto.budget());
         existing.setDescription(dto.description());
+        existing.setTypeRenovation(dto.typeRenovation());
         existing.setImpact(dto.impact());
         existing.setEmploye(employe);
 
