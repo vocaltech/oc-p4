@@ -7,6 +7,7 @@ import com.ecoreno.model.TypeRenovation;
 import com.ecoreno.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -54,7 +55,7 @@ public class ProjectController {
     @Operation(summary = "List all projects with pagination and filtering")
     @ApiResponse(
             responseCode = "200",
-            description = "Liste des demandes paginée",
+            description = "Liste paginée des demandes",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = Page.class))
     )
     @ApiResponse(
@@ -124,7 +125,18 @@ public class ProjectController {
     }
 
     @PutMapping("/demandes/{id}")
-    @Operation(summary = "Update a project")
+    @Operation(
+            summary = "Update a project",
+            parameters = {
+                    @Parameter(
+                            in = ParameterIn.HEADER,
+                            name = "X-CSRF-TOKEN",
+                            description = "CSRF token",
+                            required = true,
+                            schema = @Schema(type = "string")
+                    )
+            }
+    )
     @ApiResponse(
             responseCode = "200",
             description = "Project updated",
