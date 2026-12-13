@@ -1,0 +1,30 @@
+@startuml
+skinparam state {
+  BackgroundColor <<initial>> LightYellow
+  BackgroundColor <<final>> LightPink
+}
+
+state "RECEIVED" as R
+state "PLANNED" as P
+state "QUOTATION_SENT" as S
+state "QUALIFIED" as Q2
+
+state "COMPLETED" as T <<final>>
+state "REJECTED" as J <<final>>
+
+[*] --> R
+
+R --> Q2 : qualifier
+Q2 --> S : envoyer devis
+
+S --> P : planifier
+
+P --> T : terminer
+
+Q2 --> J : refuser
+S --> J : refuser
+
+T --> [*]
+J --> [*]
+
+@enduml

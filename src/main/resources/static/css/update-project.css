@@ -1,0 +1,381 @@
+:root {
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --touch-target: 44px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.form-row--two {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.form-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.form-row > div > input,
+.form-row > div > select,
+.form-row > div > textarea,
+.form-row > div > span.read-only-value {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.form-row > div > input:focus,
+.form-row > div > select:focus,
+.form-row > div > textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.employe-label-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-xs);
+}
+
+.employe-label-row label {
+  margin-bottom: 0;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.employe-label-row .badge {
+  min-width: auto;
+  flex-shrink: 0;
+}
+
+.read-only-value {
+  display: block;
+  padding: 10px 12px;
+  background: #f4f8f5;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 1rem;
+  min-height: var(--touch-target);
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.form-actions .btn,
+.form-actions button {
+  flex: 1 1 auto;
+  min-width: 140px;
+  padding: 12px 20px;
+  font-size: 0.95rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.user-badge { background: #e8f0fe; color: #2563eb; }
+.user-badge::before { background: #2563eb; }
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+/* Tablet landscape and small desktop */
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+  }
+
+  .eco-panel {
+    order: -1;
+    min-height: 220px;
+  }
+
+  .eco-panel-illustration {
+    width: min(100%, 200px);
+  }
+}
+
+/* Tablet portrait / small laptop */
+@media (max-width: 900px) {
+  .page {
+    padding: var(--spacing-md);
+  }
+
+  .page-header {
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+
+  .form-row,
+  .form-row--two {
+    gap: var(--spacing-sm);
+  }
+
+  .form-row > div > input,
+  .form-row > div > select,
+  .form-row > div > textarea {
+    padding: 12px 14px;
+    font-size: 1rem;
+  }
+
+  .top-right-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+  }
+
+  .user-info {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .user-welcome {
+    white-space: normal;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .btn,
+  .form-actions button {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .card {
+    padding: var(--spacing-md);
+  }
+
+  .eco-panel {
+    min-height: 200px;
+    padding: var(--spacing-lg);
+  }
+
+  .eco-panel-tagline {
+    font-size: 1rem;
+  }
+}
+
+/* Mobile landscape */
+@media (max-width: 600px) {
+  .page {
+    padding: var(--spacing-sm);
+  }
+
+  .page-header {
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+  }
+
+  .card {
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .form-row,
+  .form-row--two {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  .form-row > div > input,
+  .form-row > div > select,
+  .form-row > div > textarea,
+  .read-only-value {
+    padding: 14px 16px;
+    font-size: 1rem;
+    min-height: var(--touch-target);
+  }
+
+  textarea {
+    min-height: 120px;
+  }
+
+  .employe-label-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+
+  .form-actions {
+    gap: var(--spacing-sm);
+  }
+
+  .eco-panel {
+    min-height: 180px;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+
+  .eco-panel-illustration {
+    width: min(100%, 180px);
+  }
+
+  .eco-panel-tagline {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+}
+
+/* Mobile portrait */
+@media (max-width: 480px) {
+  .page {
+    padding: 12px;
+  }
+
+  .page-header {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  .user-welcome {
+    font-size: 0.85rem;
+  }
+
+  .role-badge {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+  }
+
+  label {
+    font-size: 0.85rem;
+  }
+
+  .form-row > div > input,
+  .form-row > div > select,
+  .form-row > div > textarea,
+  .read-only-value {
+    padding: 14px 14px;
+    font-size: 1rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .form-actions .btn,
+  .form-actions button {
+    padding: 14px 20px;
+    font-size: 1rem;
+    min-height: var(--touch-target);
+  }
+
+  .eco-panel {
+    padding: var(--spacing-sm);
+  }
+
+  .eco-panel-tagline {
+    font-size: 0.9rem;
+  }
+}
+
+/* Prevent horizontal overflow */
+@media (max-width: 360px) {
+  .badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .employe-label-row .badge {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .eco-panel-illustration {
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support (if added later) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #163126;
+    --panel: #1e2d25;
+    --text: #eaf6ef;
+    --muted: #94a89e;
+    --border: #2d4a3d;
+    --accent: #4ade80;
+    --accent-dark: #22c55e;
+  }
+
+  .read-only-value {
+    background: #1e2d25;
+  }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<nav class="navbar navbar-sticky" aria-label="Navigation principale" th:fragment="main-nav(currentPage)">
+
+  <div class="navbar-inner">
+    <div class="navbar-brand-group">
+      <a th:href="@{/}" class="navbar-brand" aria-label="EcoReno — Accueil">EcoReno</a>
+      <p class="navbar-tagline">Suivez vos projets de rénovation écologique.</p>
+    </div>
+
+    <button class="navbar-toggle"
+            aria-expanded="false"
+            aria-controls="navbar-menu"
+            aria-label="Menu de navigation">
+      <span class="navbar-toggle-icon" aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <div class="navbar-menu" id="navbar-menu">
+    <ul class="nav-list">
+      <li>
+        <a th:href="@{/}"
+           th:classappend="${currentPage == 'projects'} ? 'active' : ''"
+           th:text="'Accueil'">Accueil</a>
+      </li>
+      <li>
+        <a th:href="@{/clients}"
+           th:classappend="${currentPage == 'clients'} ? 'active' : ''"
+           th:text="'Gestion Clients'">Clients</a>
+      </li>
+
+      <li class="nav-actions" th:if="${username != null}">
+        <div class="user-info">
+          <p class="user-welcome">Bienvenue, <span th:text="${username}">Utilisateur</span> !</p>
+          <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-link" aria-label="Déconnexion">Déconnexion</button>
+          </form>
+        </div>
+      </li>
+    </ul>
+    </div>
+  </div>
+
+</nav>
+
+<script>
+  (function () {
+    var toggle = document.querySelector('.navbar-toggle');
+    var menu = document.getElementById('navbar-menu');
+    if (!toggle || !menu) return;
+    toggle.addEventListener('click', function () {
+      var expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', !expanded);
+      menu.classList.toggle('open', !expanded);
+    });
+  })();
+</script>
+
+</html>
