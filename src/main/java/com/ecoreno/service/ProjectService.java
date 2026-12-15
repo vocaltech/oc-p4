@@ -152,7 +152,7 @@ public class ProjectService {
 
         if (dto.status() != null && !dto.status().isBlank()) {
             ProjectStatus target = ProjectStatus.valueOf(dto.status());
-            if (!existing.getStatus().canTransitionTo(target)) {
+            if (!existing.getStatus().hasNext(target)) {
                 throw new IllegalStateException("Transition interdite : " + existing.getStatus() + " -> " + target);
             }
             existing.setStatus(target);
