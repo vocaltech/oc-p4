@@ -1,36 +1,37 @@
 package com.ecoreno.model;
 
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.List;
 
 public enum ProjectStatus {
-    RECEIVED,
-    QUALIFIED,
-    QUOTATION_SENT,
-    PLANNED,
-    REJECTED,
-    COMPLETED;
+    RECEIVED, // ordinal: 0
+    QUALIFIED, // ordinal: 1
+    QUOTATION_SENT, // ordinal: 2
+    PLANNED, // ordinal: 3
+    COMPLETED, // ordinal: 4
+    REJECTED; // keep as the last state to avoid broken sequence for 'COMPLETED'
 
-    private static final Map<ProjectStatus, Set<ProjectStatus>> ALLOWED = buildGraph();
+    public boolean hasNext(ProjectStatus next) {
+        if (next == null)
+            return false;
 
-    private static Map<ProjectStatus, Set<ProjectStatus>> buildGraph() {
-        Map<ProjectStatus, Set<ProjectStatus>> graph = new EnumMap<>(ProjectStatus.class);
-        graph.put(RECEIVED, EnumSet.of(QUALIFIED));
-        graph.put(QUALIFIED, EnumSet.of(QUOTATION_SENT, REJECTED));
-        graph.put(QUOTATION_SENT, EnumSet.of(PLANNED, REJECTED));
-        graph.put(PLANNED, EnumSet.of(COMPLETED));
-        graph.put(REJECTED, EnumSet.noneOf(ProjectStatus.class));
-        graph.put(COMPLETED, EnumSet.noneOf(ProjectStatus.class));
-        return Map.copyOf(graph);
+        if (this == COMPLETED || this == REJECTED)
+            return false;
+
+        if (next == REJECTED)
+            return this == QUALIFIED || this == QUOTATION_SENT;
+
+        if (next == this)
+            return true;
+
+        return next.ordinal() == this.ordinal() + 1;
     }
 
-    public Set<ProjectStatus> allowedNext() {
-        return ALLOWED.getOrDefault(this, Set.of());
-    }
+    public List<ProjectStatus> getAllowedNextStatuses() {
+        if (this == COMPLETED || this == REJECTED)
+            return List.of();
 
-    public boolean canTransitionTo(ProjectStatus next) {
-        return next != null && allowedNext().contains(next);
+        return java.util.Arrays.stream(values())
+                .filter(s -> hasNext(s))
+                .toList();
     }
 }
