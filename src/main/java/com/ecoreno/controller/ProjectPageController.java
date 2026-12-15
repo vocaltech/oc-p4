@@ -51,6 +51,7 @@ public class ProjectPageController {
     public String createProject(Model model) {
         model.addAttribute(USERNAME, getCurrentUsername());
         model.addAttribute("role", getCurrentRole());
+        model.addAttribute("project", new Project(null, null, null, 0, null, null, ProjectStatus.RECEIVED));
         return "create-project";
     }
 
@@ -58,7 +59,7 @@ public class ProjectPageController {
     public String updateProject(@PathVariable Long id, Model model) {
         Project project = projectService.findById(id);
         model.addAttribute("project", project);
-        model.addAttribute("allowedStatus", project.getStatus().allowedNext());
+        model.addAttribute("allowedStatus", project.getStatus().getAllowedNextStatuses());
         model.addAttribute(USERNAME, getCurrentUsername());
         model.addAttribute("role", getCurrentRole());
         return "update-project";
