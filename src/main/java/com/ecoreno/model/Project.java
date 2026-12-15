@@ -33,7 +33,7 @@ public class Project {
     @Column(name = "type_renovation", nullable = false)
     private TypeRenovation typeRenovation;
 
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProjectStatus status = ProjectStatus.RECEIVED;
 
