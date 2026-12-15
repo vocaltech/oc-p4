@@ -4,16 +4,26 @@ import com.ecoreno.model.*;
 import com.ecoreno.repository.ClientRepository;
 import com.ecoreno.repository.EmployeRepository;
 import com.ecoreno.repository.ProjectRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+
+import java.util.List;
 
 @SpringBootApplication
 @EnableJpaAuditing
 public class EcorenoApplication {
+    private static final Logger logger = LoggerFactory.getLogger(EcorenoApplication.class);
+    private static final String ECONOMIE_ENERGIE = "Économie d’énergie";
+
+    private static List<Project> cachedProjects = List.of(); // for debug purpose
+
     static void main(String[] args) {
         SpringApplication.run(EcorenoApplication.class, args);
     }
@@ -52,7 +62,7 @@ public class EcorenoApplication {
                 project.setEmploye(john);
                 repository.save(project);
 
-                project = new Project("Isolation toiture", "Amélioration thermique d’un logement", TypeRenovation.ISOLATION, ProjectStatus.PLANNED, 12000.0, julien, "Économie d’énergie");
+                project = new Project("Isolation toiture", "Amélioration thermique d’un logement", TypeRenovation.ISOLATION, ProjectStatus.PLANNED, 12000.0, julien, ECONOMIE_ENERGIE);
                 project.setEmploye(john);
                 repository.save(project);
 
@@ -68,7 +78,7 @@ public class EcorenoApplication {
                 project.setEmploye(john);
                 repository.save(project);
 
-                project = new Project("Isolation murs", "Isolation thermique par l’extérieur", TypeRenovation.ISOLATION, ProjectStatus.RECEIVED, 14500.0, marc, "Économie d’énergie");
+                project = new Project("Isolation murs", "Isolation thermique par l’extérieur", TypeRenovation.ISOLATION, ProjectStatus.RECEIVED, 14500.0, marc, ECONOMIE_ENERGIE);
                 project.setEmploye(john);
                 repository.save(project);
 
@@ -92,7 +102,7 @@ public class EcorenoApplication {
                 project.setEmploye(jane);
                 repository.save(project);
 
-                project = new Project("Isolation comble perdu", "Isolation des combles non aménagés", TypeRenovation.ISOLATION, ProjectStatus.QUOTATION_SENT, 4100.0, elodie, "Économie d’énergie");
+                project = new Project("Isolation comble perdu", "Isolation des combles non aménagés", TypeRenovation.ISOLATION, ProjectStatus.QUOTATION_SENT, 4100.0, elodie, ECONOMIE_ENERGIE);
                 project.setEmploye(jane);
                 repository.save(project);
 
@@ -148,6 +158,16 @@ public class EcorenoApplication {
                 employe = new Employe("jane_admin", "jane.admin@example.com", "pass_admin", Role.ADMIN);
                 employeRepository.save(employe);
             }
+        };
+    }
+
+    @Bean
+    @Order(3)
+    @Profile("dev")
+    CommandLineRunner cacheProjectsInMemory(ProjectRepository repository) {
+        return args -> {
+            cachedProjects = repository.findAll();
+            logger.debug("=== PID: {} | Cached: {} ===", ProcessHandle.current().pid(), cachedProjects.size());
         };
     }
 }
