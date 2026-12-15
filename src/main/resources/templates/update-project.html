@@ -77,8 +77,8 @@
             <select id="status" name="status" th:if="${not #lists.isEmpty(allowedStatus)}">
               <option value="" th:selected="true">— Sans changement —</option>
               <option th:each="s : ${allowedStatus}"
+                      th:if="${project.status.toString() != s.toString()}"
                       th:value="${s}"
-                      th:selected="${project.status.toString() == s.toString()}"
                       th:text="${ { 'RECEIVED': 'Reçu', 'QUALIFIED': 'Qualifié', 'QUOTATION_SENT': 'Devis envoyé', 'PLANNED': 'Planifié', 'REJECTED': 'Rejeté', 'COMPLETED': 'Terminé' }[s.toString()] }">Statut</option>
             </select>
             <input type="hidden" name="status" th:value="${project.status}" th:if="${#lists.isEmpty(allowedStatus)}" />
