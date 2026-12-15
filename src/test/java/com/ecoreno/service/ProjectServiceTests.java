@@ -2,22 +2,20 @@ package com.ecoreno.service;
 
 import com.ecoreno.dto.ProjectDto;
 import com.ecoreno.exception.ResourceNotFoundException;
-import com.ecoreno.model.Client;
-import com.ecoreno.model.Employe;
-import com.ecoreno.model.Project;
-import com.ecoreno.model.ProjectStatus;
-import com.ecoreno.model.Role;
-import com.ecoreno.model.TypeRenovation;
+import com.ecoreno.model.*;
 import com.ecoreno.repository.ClientRepository;
 import com.ecoreno.repository.EmployeRepository;
 import com.ecoreno.repository.ProjectRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +23,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -106,12 +105,12 @@ class ProjectServiceTests {
         assertThat(saved.getName()).isEqualTo("Isolation double vitrage");
     }
 
-    @Disabled
     @Test
     void givenProject_whenUpdate_thenModifyExistingProject() {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project1));
         when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
         when(employeRepository.findById(1L)).thenReturn(Optional.of(employe));
+        when(employeRepository.findByNom("john@example.com")).thenReturn(Optional.of(employe));
         when(projectRepository.save(any(Project.class))).thenAnswer(invocation -> invocation.getArgument(0));
         ProjectDto updatedDto = new ProjectDto(
                 "Rénovation cuisine v2",
@@ -123,6 +122,13 @@ class ProjectServiceTests {
                 1L,
                 1L
         );
+
+        // Mock Spring Security so getCurrentEmploye() doesn't throw
+        Authentication authentication = new UsernamePasswordAuthenticationToken("john@example.com", "password", List.of());
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
         Project result = service.update(1L, updatedDto);
 
         assertThat(result.getName()).isEqualTo("Rénovation cuisine v2");
