@@ -1,11 +1,15 @@
 package com.ecoreno.service;
 
+import com.ecoreno.model.Client;
 import com.ecoreno.model.Employe;
 import com.ecoreno.model.Project;
 import com.ecoreno.model.ProjectStatus;
+import com.ecoreno.model.Role;
 import com.ecoreno.model.TypeRenovation;
+import com.ecoreno.repository.ClientRepository;
 import com.ecoreno.repository.EmployeRepository;
 import com.ecoreno.repository.ProjectRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -15,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +37,68 @@ class ProjectServicePageSortFilterTest {
 
     @Autowired
     private EmployeRepository employeRepository;
+
+    @Autowired
+    private ClientRepository clientRepository;
+
+    @BeforeEach
+    void setUp() {
+        // Self-contained data: other test classes wipe the shared DB (ddl-auto=update),
+        // so we cannot rely on test-data.sql pre-loaded john_user data.
+        projectRepository.deleteAllInBatch();
+        employeRepository.deleteAllInBatch();
+        clientRepository.deleteAllInBatch();
+
+        Client client = new Client("Client Test", "client@test.com", "123456", "Adresse test");
+        clientRepository.save(client);
+
+        Employe john = new Employe("john_user", "john@ecoreno.com", "password", Role.EMPLOYE);
+        employeRepository.save(john);
+
+        Project p1 = new Project("Isolation toiture", "Desc", TypeRenovation.ISOLATION, ProjectStatus.RECEIVED, 12000, client, "Impact");
+        p1.setEmploye(john);
+        p1.setDateCreation(Instant.parse("2024-01-01T00:00:00Z"));
+        p1.setDateMaj(Instant.parse("2024-01-02T00:00:00Z"));
+        projectRepository.save(p1);
+
+        Project p2 = new Project("Chauffage", "Desc", TypeRenovation.CHAUFFAGE, ProjectStatus.PLANNED, 8000, client, "Impact");
+        p2.setEmploye(john);
+        p2.setDateCreation(Instant.parse("2024-01-03T00:00:00Z"));
+        p2.setDateMaj(Instant.parse("2024-01-04T00:00:00Z"));
+        projectRepository.save(p2);
+
+        Project p3 = new Project("Menuiseries", "Desc", TypeRenovation.MENUISERIES, ProjectStatus.RECEIVED, 5000, client, "Impact");
+        p3.setEmploye(john);
+        p3.setDateCreation(Instant.parse("2024-01-05T00:00:00Z"));
+        p3.setDateMaj(Instant.parse("2024-01-06T00:00:00Z"));
+        projectRepository.save(p3);
+
+        Project p4 = new Project("Ventilation", "Desc", TypeRenovation.VENTILATION, ProjectStatus.QUALIFIED, 6000, client, "Impact");
+        p4.setEmploye(john);
+        p4.setDateCreation(Instant.parse("2024-01-07T00:00:00Z"));
+        p4.setDateMaj(Instant.parse("2024-01-08T00:00:00Z"));
+        projectRepository.save(p4);
+
+        Project p5 = new Project("Chauffe-eau", "Desc", TypeRenovation.CHAUFFAGE, ProjectStatus.PLANNED, 4000, client, "Impact");
+        p5.setEmploye(john);
+        p5.setDateCreation(Instant.parse("2024-01-09T00:00:00Z"));
+        p5.setDateMaj(Instant.parse("2024-01-10T00:00:00Z"));
+        projectRepository.save(p5);
+
+        Project p6 = new Project("Isolation murs", "Desc", TypeRenovation.ISOLATION, ProjectStatus.RECEIVED, 9000, client, "Impact");
+        p6.setEmploye(john);
+        p6.setDateCreation(Instant.parse("2024-01-11T00:00:00Z"));
+        p6.setDateMaj(Instant.parse("2024-01-12T00:00:00Z"));
+        projectRepository.save(p6);
+
+        Project p7 = new Project("Aeration", "Desc", TypeRenovation.VENTILATION, ProjectStatus.COMPLETED, 3000, client, "Impact");
+        p7.setEmploye(john);
+        p7.setDateCreation(Instant.parse("2024-01-13T00:00:00Z"));
+        p7.setDateMaj(Instant.parse("2024-01-14T00:00:00Z"));
+        projectRepository.save(p7);
+
+        projectRepository.flush();
+    }
 
     private List<Project> johnProjects() {
         Employe john = employeRepository.findByNom("john_user").orElseThrow();
