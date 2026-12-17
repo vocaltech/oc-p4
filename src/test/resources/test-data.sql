@@ -41,7 +41,7 @@ CREATE TABLE project (
     description VARCHAR(255) NOT NULL,
     impact VARCHAR(255),
     name VARCHAR(255) NOT NULL UNIQUE,
-    status TINYINT NOT NULL CHECK (status BETWEEN 0 AND 5),
+    status VARCHAR(255) NOT NULL,
     type_renovation TINYINT NOT NULL CHECK (type_renovation BETWEEN 0 AND 4),
     client_id BIGINT NOT NULL,
     employe_id BIGINT NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE HTE_employe (
 
 CREATE TABLE HTE_project (
     rn_ INTEGER NOT NULL,
-    status TINYINT,
+    status VARCHAR(255),
     typeRenovation TINYINT,
     budget FLOAT,
     client_id BIGINT,
@@ -119,22 +119,22 @@ INSERT INTO client (id, nom, email, telephone, adresse_logement) VALUES
 
 INSERT INTO project (id, name, description, status, type_renovation, budget, client_id, employe_id, impact, date_creation, date_maj) VALUES
 -- Base project 1: Rénovation cuisine (AUTRE, RECEIVED)
-(1, 'Rénovation cuisine', 'Modernisation d''une cuisine éco-responsable', 0, 4, 8500.0, 1, 1, 'Faible émission', 1796336263404, 1796336263404),
+(1, 'Rénovation cuisine', 'Modernisation d''une cuisine éco-responsable', 'RECEIVED', 4, 8500.0, 1, 1, 'Faible émission', 1796336263404, 1796336263404),
 -- Base project 2: Isolation toiture (ISOLATION, PLANNED)
-(2, 'Isolation toiture', 'Amélioration thermique d''un logement', 3, 0, 12000.0, 2, 1, 'Économie d''énergie', 1796336263619, 1796336263619),
+(2, 'Isolation toiture', 'Amélioration thermique d''un logement', 'PLANNED', 0, 12000.0, 2, 1, 'Économie d''énergie', 1796336263619, 1796336263619),
 -- Extra projects 103-115
 -- employe_id is assigned deterministically: john_user (1) owns 8 projects, jane_admin (2) owns 7.
 -- This keeps pagination tests stable (john always has > 5 projects).
-(103, 'Chauffage solaire', 'Installation de panneaux solaires thermiques', 1, 1, 9500.0, 1, 1, 'Réduction CO2', 1794608441000, 1794781241000),
-(104, 'Ventilation double flux', 'Rénovation du système de ventilation', 2, 2, 6200.0, 3, 1, 'Qualité air', 1794176441000, 1794608441000),
-(105, 'Menuiseries PVC', 'Remplacement fenêtres et portes', 4, 3, 7800.0, 2, 1, 'Isolation phonique', 1793744441000, 1793917241000),
-(106, 'Isolation murs', 'Isolation thermique par l''extérieur', 0, 0, 14500.0, 4, 1, 'Économie d''énergie', 1793312441000, 1793744441000),
-(107, 'Pompe à chaleur', 'Remplacement de la chaudière', 1, 1, 11000.0, 1, 1, 'Réduction CO2', 1792880441000, 1793571641000),
-(108, 'VMC hygroréglable', 'Installation VMC basse consommation', 2, 2, 5300.0, 5, 1, 'Qualité air', 1792448441000, 1792880441000),
-(109, 'Fenêtres double vitrage', 'Remplacement vitrage existant', 3, 3, 8900.0, 3, 2, 'Isolation phonique', 1792016441000, 1792707641000),
-(110, 'Toiture végétalisée', 'Toiture écologique avec plantes', 0, 4, 18000.0, 6, 2, 'Biodiversité', 1791584441000, 1792448441000),
-(111, 'Chaudière biomasse', 'Chauffage au bois et pellets', 1, 1, 9200.0, 4, 2, 'Énergie renouvelable', 1791152441000, 1792189241000),
-(112, 'Isolation comble perdu', 'Isolation des combles non aménagés', 2, 0, 4100.0, 5, 2, 'Économie d''énergie', 1790720441000, 1792016441000),
-(113, 'Porte d''entrée blindée', 'Sécurité et isolation thermique', 3, 3, 3500.0, 6, 2, 'Sécurité', 1790288441000, 1791584441000),
-(114, 'Système aéraulique', 'Optimisation des flux d''air', 4, 2, 7200.0, 1, 2, 'Confort', 1789856441000, 1791152441000),
-(115, 'Façade extérieure', 'Ravalement et isolation', 0, 0, 16500.0, 2, 2, 'Esthétique', 1789424441000, 1790720441000);
+(103, 'Chauffage solaire', 'Installation de panneaux solaires thermiques', 'QUALIFIED', 1, 9500.0, 1, 1, 'Réduction CO2', 1794608441000, 1794781241000),
+(104, 'Ventilation double flux', 'Rénovation du système de ventilation', 'QUOTATION_SENT', 2, 6200.0, 3, 1, 'Qualité air', 1794176441000, 1794608441000),
+(105, 'Menuiseries PVC', 'Remplacement fenêtres et portes', 'COMPLETED', 3, 7800.0, 2, 1, 'Isolation phonique', 1793744441000, 1793917241000),
+(106, 'Isolation murs', 'Isolation thermique par l''extérieur', 'RECEIVED', 0, 14500.0, 4, 1, 'Économie d''énergie', 1793312441000, 1793744441000),
+(107, 'Pompe à chaleur', 'Remplacement de la chaudière', 'QUALIFIED', 1, 11000.0, 1, 1, 'Réduction CO2', 1792880441000, 1793571641000),
+(108, 'VMC hygroréglable', 'Installation VMC basse consommation', 'QUOTATION_SENT', 2, 5300.0, 5, 1, 'Qualité air', 1792448441000, 1792880441000),
+(109, 'Fenêtres double vitrage', 'Remplacement vitrage existant', 'PLANNED', 3, 8900.0, 3, 2, 'Isolation phonique', 1792016441000, 1792707641000),
+(110, 'Toiture végétalisée', 'Toiture écologique avec plantes', 'RECEIVED', 4, 18000.0, 6, 2, 'Biodiversité', 1791584441000, 1792448441000),
+(111, 'Chaudière biomasse', 'Chauffage au bois et pellets', 'QUALIFIED', 1, 9200.0, 4, 2, 'Énergie renouvelable', 1791152441000, 1792189241000),
+(112, 'Isolation comble perdu', 'Isolation des combles non aménagés', 'QUOTATION_SENT', 0, 4100.0, 5, 2, 'Économie d''énergie', 1790720441000, 1792016441000),
+(113, 'Porte d''entrée blindée', 'Sécurité et isolation thermique', 'PLANNED', 3, 3500.0, 6, 2, 'Sécurité', 1790288441000, 1791584441000),
+(114, 'Système aéraulique', 'Optimisation des flux d''air', 'COMPLETED', 2, 7200.0, 1, 2, 'Confort', 1789856441000, 1791152441000),
+(115, 'Façade extérieure', 'Ravalement et isolation', 'RECEIVED', 0, 16500.0, 2, 2, 'Esthétique', 1789424441000, 1790720441000);
