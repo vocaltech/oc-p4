@@ -18,16 +18,17 @@
       <section class="grid" aria-label="Création de projet">
         <div class="card form-card">
           <h2>Créer un projet</h2>
-          <form id="project-form">
+          <form id="project-form" th:action="@{/projects/create}" th:object="${projectDto}" method="post" novalidate>
             <div class="form-row">
               <div>
                 <label for="name">Nom du projet</label>
-                <input id="name" name="name" required />
+                <input type="text" id="name" name="name" th:field="*{name}" placeholder="Nom du projet" th:class="${#fields.hasErrors('name')} ? 'error' : ''" />
+                <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" th:text="${#fields.errors('name')?.#tokens?.first()}" class="error-message" role="alert"></span>
               </div>
 
               <div>
                 <label for="typeRenovation">Type de rénovation</label>
-                <select id="typeRenovation" name="typeRenovation" required>
+                <select id="typeRenovation" th:field="*{typeRenovation}">
                   <option value="ISOLATION">Isolation</option>
                   <option value="CHAUFFAGE">Chauffage</option>
                   <option value="VENTILATION">Ventilation</option>
@@ -38,29 +39,31 @@
 
               <div>
                 <label for="impact">Impact estimé</label>
-                <input id="impact" name="impact" placeholder="Ex: économie d'énergie" />
+                <input id="impact" name="impact" th:field="*{impact}" placeholder="Ex: économie d'énergie" />
               </div>
 
               <div class="span-1">
                 <label for="budget">Budget</label>
-                <input id="budget" name="budget" type="number" min="1" required />
+                <input type="number" step="0.1" min="1" id="budget" name="budget" th:field="*{budget}" th:class="${#fields.hasErrors('budget')} ? 'error' : ''" />
+                <span th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}" th:text="${#fields.errors('budget')?.#tokens?.first()}" class="error-message" role="alert"></span>
               </div>
 
               <div class="span-2">
-                <label for="owner">Nom du client</label>
-                <select id="owner" name="owner" required></select>
+                <label for="clientId">Nom du client</label>
+                <select id="clientId" th:field="*{clientId}"></select>
               </div>
 
               <div class="span-3">
                 <label for="description">Description</label>
-                <textarea id="description" name="description" rows="3"></textarea>
+                <textarea rows="3" id="description" name="description" th:field="*{description}" th:class="${#fields.hasErrors('description')} ? 'error' : ''"></textarea>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" th:text="${#fields.errors('description')?.#tokens?.first()}" class="error-message" role="alert"></span>
               </div>
 
-              <div class="span-3">
-                <label for="status">Statut
-                  <span class="badge status-received">Reçu</span>
-                </label>
-                <select id="status" name="status">
+              <div class="span-3 status-label-row">
+                <label for="status">Statut</label>
+                <span class="badge status-received">Reçu</span>
+
+                <select id="status" th:field="*{status}">
                   <option value="" th:selected="true">— Sans changement —</option>
                   <option value="QUALIFIED">Qualifié</option>
                 </select>
@@ -74,7 +77,7 @@
           </form>
         </div>
 
-        <aside class="eco-panel" aria-hidden="true">
+        <aside class="eco-panel">
           <div class="eco-panel-inner">
             <svg class="eco-panel-illustration" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
               <circle cx="178" cy="62" r="24" fill="#f5d36b" />
@@ -96,12 +99,13 @@
                 <rect x="197" y="188" width="6" height="14" fill="#2c7a58" />
               </g>
             </svg>
-            <p class="eco-panel-tagline">Rénovez votre habitat,<br />préservez la planète.</p>
+            <p class="eco-panel-tagline">Rénovez votre habitat,<br />Préservez la planète.</p>
           </div>
         </aside>
       </section>
     </main>
 
-    <script src="/js/create-project.js"></script>
+    <script th:src="@{/js/create-project.js}"></script>
+
   </body>
 </html>
