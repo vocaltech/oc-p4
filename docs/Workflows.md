@@ -56,7 +56,7 @@ public enum ProjectStatus {
         if (this == COMPLETED || this == REJECTED)
             return List.of();
 
-        return java.util.Arrays.stream(values())
+        return Arrays.stream(values())
                 .filter(s -> hasNext(s))
                 .toList();
     }
