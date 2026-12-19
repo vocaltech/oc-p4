@@ -15,8 +15,12 @@
     <main class="page" id="main-content">
       <header th:replace="~{fragments/nav :: main-nav('projects')}"></header>
 
-      <section class="card" aria-label="Projets">
+      <div th:if="${message}" class="success-message" role="status" aria-live="polite">
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" aria-label="Fermer" onclick="this.parentElement.remove()">×</button>
+      </div>
 
+      <section class="card" aria-label="Projets">
         <div class="card-toolbar">
           <form class="filters" th:action="@{/}" method="get" aria-label="Filtres">
             <span class="filters-title">Filtrer par :</span>
