@@ -1,3 +1,17 @@
+.error-message {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+input.error,
+select.error,
+textarea.error {
+  border: 2px solid #b91c1c;
+  background-color: #fef2f2;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -49,10 +63,39 @@
   margin-bottom: 0;
 }
 
+.span-3:has(label[for="status"]) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.span-3:has(label[for="status"]) > label {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.span-3:has(label[for="status"]) > .badge {
+  flex-shrink: 0;
+}
+
+.span-3:has(label[for="status"]) > select {
+  width: 100%;
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .form-row,
   .form-row--two {
+    grid-template-columns: 1fr;
     gap: 12px;
+  }
+
+  .span-1,
+  .span-2,
+  .span-3 {
+    grid-column: span 1;
   }
 }
 
