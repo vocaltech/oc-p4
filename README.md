@@ -228,8 +228,7 @@ Execute unit and integration test suites covering Spring MVC controllers, Securi
 ./gradlew test
 ```
 
-A Surefire HTML report is published on GitHub Pages:<br>
-<a href="https://vocaltech.github.io/oc-p4/docs/surefire/index.html" target="_blank">Navigate to Surefire report</a>
+> <a href="https://vocaltech.github.io/oc-p4/docs/surefire/index.html" target="_blank">Navigate to Surefire report</a>
 
 ---
 
@@ -241,8 +240,7 @@ EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 - **Keyboard Navigation**: Fully accessible tab stops with visible focus rings.
 - **Color Independence**: Statuses use both color badges and explicit text labels.
 
-A Lighthouse HTML accessibility report is published on GitHub Pages:<br>
-<a href="https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html" target="_blank">Navigate to Lighthouse report</a>
+> <a href="https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html" target="_blank">Navigate to Lighthouse report</a>
 
 ---
 
