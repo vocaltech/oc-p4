@@ -34,10 +34,8 @@ public class WebSecurityConfig {
         // src: https://docs.spring.io/spring-security/reference/servlet/architecture.html
         //
         http
-                //.csrf(AbstractHttpConfigurer::disable)
                 .csrf(Customizer.withDefaults())
-                // 'sessionManagement' configures Spring Security to not create
-                // or use an HTTP session for storing the authenticated security context.
+
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
 
                 .formLogin(form -> form
@@ -58,7 +56,6 @@ public class WebSecurityConfig {
 
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(WHITE_LIST_URL).permitAll()
-                        //.requestMatchers(HttpMethod.PUT, "/api/demandes/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated()
                 );
 
