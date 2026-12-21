@@ -30,10 +30,10 @@ The application enforces strict business rules and status transition workflows.
 
 ## ✨ Key features
 
-- 🔒 **Role-Based Authentication & Security**: Secure login supporting `EMPLOYE` and `ADMIN` user roles with granular access controls.
+- 🔒 **Role-Based Authentication & Security**: Secure login supporting `EMPLOYE` and `ADMIN` user roles - with granular access controls.
 - 👥 **Client management**: Create, list, and view client profiles with contact details and residential addresses.
-- 🏗️ **Renovation project lifecycle**: Comprehensive tracking of renovation requests across distinct workflow statuses (`REÇU`, `QUALIFIÉ`, `DEVIS ENVOYÉ`, `PLANIFIÉ`, `TERMINÉ`, `REJETÉ`).
-- 🔎 **Advanced search & filtering**: Multi-criteria filtering by project status and renovation type (`ISOLATION`, `CHAUFFAGE`, `VENTILATION`, `MENUISERIES`, `AUTRE`).
+- 🏗️ **Renovation project lifecycle**: Comprehensive tracking of renovation requests across distinct workflow statuses.
+- 🔎 **Filtering and pagination**: Multi-criteria filtering by project status and renovation type - with pagination capability.
 - 👤 **Workload assignment**: Role-restricted update permissions allowing admins to reassign projects across employees.
 - 📚 **Interactive API documentation**: Built-in Swagger UI powered by Springdoc OpenAPI.
 - ♿ **WCAG AA compliance**: High-contrast, keyboard-navigable UI with full ARIA and semantic layout compliance.
@@ -229,7 +229,7 @@ Execute unit and integration test suites covering Spring MVC controllers, Securi
 ```
 
 A Surefire HTML report is published on GitHub Pages:<br>
-https://vocaltech.github.io/oc-p4/docs/surefire/index.html
+<a href="https://vocaltech.github.io/oc-p4/docs/surefire/index.html" target="_blank">Navigate to Surefire report</a>
 
 ---
 
@@ -242,7 +242,7 @@ EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 - **Color Independence**: Statuses use both color badges and explicit text labels.
 
 A Lighthouse HTML accessibility report is published on GitHub Pages:<br>
-https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html
+<a href="https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html" target="_blank">Navigate to Lighthouse report</a>
 
 ---
 
