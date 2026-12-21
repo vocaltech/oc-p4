@@ -238,7 +238,7 @@ EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 - **Keyboard Navigation**: Fully accessible tab stops with visible focus rings.
 - **Color Independence**: Statuses use both color badges and explicit text labels.
 
-> **Lighthouse audit**: A Lighthouse HTML accessibility report is published on GitHub Pages: https://vocaltech.github.io/spring-oc-P4/docs/lighthouse/lighthouse_report_list_projets.html
+> **Lighthouse audit**: A Lighthouse HTML accessibility report is published on GitHub Pages: https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html
 
 ---
 
