@@ -209,10 +209,14 @@ Access the application in your browser at `http://localhost:8080`.
 
 ## 🔑 Demo credentials
 
+Below are the hard-coded credentials used in this application:
+
 | Role | Username / Identifier | Password | Access Rights |
 | :--- | :--- | :--- | :--- |
 | **Employee** | `john_user` | `[staff_password]` | Manage assigned renovation requests |
 | **Admin** | `jane_admin` | `[admin_password]` | Full system access, reassign requests |
+
+> <a href="https://ocp4.vocaltech.fr/" target="_blank">Navigate to the online demo</a>
 
 ---
 
