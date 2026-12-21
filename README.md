@@ -244,6 +244,24 @@ EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 - **Keyboard Navigation**: Fully accessible tab stops with visible focus rings.
 - **Color Independence**: Statuses use both color badges and explicit text labels.
 
+**Accessibility for `projects.html` (Axe)**
+
+<a href="docs/wcag/axe-projects.png" target="_blank">
+ <img src="docs/wcag/axe-projects.png" alt="Axe for projects" width="300">
+</a>
+
+**Keyboard focus (Wave)**
+
+<a href="docs/wcag/keyboard-nav-projects_1.png" target="_blank">
+ <img src="docs/wcag/keyboard-nav-projects_1.png" alt="Wave Keyboard focus" width="300">
+</a>
+
+**Accessibility for `projects.html` (Wave)**
+
+<a href="docs/wcag/wave-accessibility-projects.png" target="_blank">
+ <img src="docs/wcag/wave-accessibility-projects.png" alt="Wave for projects" width="300">
+</a>
+
 > <a href="https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html" target="_blank">Navigate to Lighthouse report</a>
 
 ---
