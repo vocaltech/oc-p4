@@ -228,7 +228,7 @@ Execute unit and integration test suites covering Spring MVC controllers, Securi
 ./gradlew test
 ```
 
-A Surefire HTML report is published on GitHub Pages:
+A Surefire HTML report is published on GitHub Pages:<br>
 https://vocaltech.github.io/oc-p4/docs/surefire/index.html
 
 ---
