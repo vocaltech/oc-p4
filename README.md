@@ -1,10 +1,10 @@
-# 🌿 EcoReno
+# EcoReno
 
 > **EcoReno** is an internal management web application designed for EcoRéno team members.
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Overview](#-overview)
 - [Key features](#-key-features)
@@ -18,30 +18,31 @@
 - [Online Demo](#-online-demo)
 - [Testing](#-testing)
 - [Accessibility](#-accessibility)
+- [Contributing](#-contributing)
 - [License](#-license)
 
 ---
 
-## 🔍 Overview
+## Overview
 
 EcoReno provides a centralized platform for managing green home renovation projects.<br> 
 The application enforces strict business rules and status transition workflows.
 
 ---
 
-## ✨ Key features
+## Key features
 
-- 🔒 **Role-Based Authentication & Security**: Secure login supporting `EMPLOYE` and `ADMIN` user roles - with granular access controls.
-- 👥 **Client management**: Create, list, and view client profiles with contact details and residential addresses.
-- 🏗️ **Renovation project lifecycle**: Comprehensive tracking of renovation requests across distinct workflow statuses.
-- 🔎 **Filtering and pagination**: Multi-criteria filtering by project status and renovation type - with pagination capability.
-- 👤 **Workload assignment**: Role-restricted update permissions allowing admins to reassign projects across employees.
-- 📚 **Interactive API documentation**: Built-in Swagger UI powered by Springdoc OpenAPI.
-- ♿ **WCAG AA compliance**: High-contrast, keyboard-navigable UI with full ARIA and semantic layout compliance.
+- **Role-Based Authentication & Security**: Secure login supporting `USER` and `ADMIN` user roles - with granular access controls.
+- **Client management**: Create, list, and view client profiles with contact details and residential addresses.
+- **Renovation project lifecycle**: Comprehensive tracking of renovation requests across distinct workflow statuses.
+- **Filtering and pagination**: Multi-criteria filtering by project status and renovation type - with pagination capability.
+- **Workload assignment**: Role-restricted update permissions allowing admins to reassign projects across employees.
+- **Interactive API documentation**: Built-in Swagger UI powered by Springdoc OpenAPI.
+- **WCAG AA compliance**: High-contrast, keyboard-navigable UI with full ARIA and semantic layout compliance.
 
 ---
 
-## 🛠️ Tech stack
+## Tech stack
 
 | Category | Technology | Description |
 | :--- | :--- | :--- |
@@ -58,26 +59,21 @@ The application enforces strict business rules and status transition workflows.
 | **Utilities** | Lombok | Automatic code generation for DTOs and entities |
 | **Testing** | Spring Boot test starter | Integration and unit testing suite |
 
-**Miscellaneous tools**:
-- IDE: IntelliJ JetBrains
-- Code quality: SonarQube
-- UML Diagram: PlantUML
-- AI Coding Agent: Kilo Code
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
-### Architecture
+### Overview
 
-The application is a **modular layered monolith** following a classic Spring Boot MVC + Thymeleaf hybrid pattern.<br>
+The application is a **Modular Layered Monolith** following a classic Spring Boot MVC + Thymeleaf hybrid pattern.<br>
 It exposes both:
 
 - **HTML views** (Thymeleaf) for the browser UI
 - **REST JSON APIs** (`/api/**`) for programmatic / Swagger access
 
 Using this architecture has a lot of advantages:
-- The 3-layer structure follows the pattern **Separation of Concerns**: Controller -> Service -> Repository
+- The 3-layer structure follows the pattern **Separation of Concerns**: `Controller -> Service -> Repository`
 - Single deployment unit: One JAR only (zero infrastructure overhead)
 - Simpler data consistency: One SQLite file (no distributed transactions)
 - Faster iteration: Adding a feature touches controllers, services, and repositories in the same repo
@@ -88,43 +84,24 @@ Using this architecture has a lot of advantages:
 
 ```
 com.ecoreno
-├── EcorenoApplication          # @SpringBootApplication + @EnableJpaAuditing + data seeders
-├── config/
-│   ├── WebSecurityConfig          # Security filter chain, in-memory users, BCrypt
-│   ├── OpenApiConfig              # OpenAPI 3 definition, BasicAuth scheme, server profiles
-│   └── EncryptDecryptConverter    # JPA AttributeConverter for AES field encryption
-├── controller/
-│   ├── ProjectController          # @RestController /api/demandes (JSON CRUD)
-│   ├── ClientController           # @RestController /api/clients (JSON)
-│   ├── EmployeController          # @RestController /api/employes (JSON, list only)
-│   ├── ProjectPageController      # @Controller Thymeleaf MVC (/, /projects/*, /logout-success)
-│   ├── ClientPageController       # @Controller Thymeleaf MVC (/clients)
-│   ├── LoginController            # @Controller (/login)
-│   └── AdviceController           # @RestControllerAdvice (global exception handling)
-├── service/
-│   ├── ProjectService             # Business logic: pagination, specs, status transitions, ownership
-│   ├── ClientService              # Paged/sorted client listing
-│   ├── EmployeService             # Employee list → DTO mapping
-│   └── ClientNormalizationRunner  # CommandLineRunner: normalizes client names at startup
-├── model/
-│   ├── Project                    # JPA entity (audited, @ManyToOne client/employe)
-│   ├── Client                     # JPA entity (name normalization, @OneToMany projects)
-│   ├── Employe                    # JPA entity (AES-encrypted password, role enum)
-│   ├── ProjectStatus              # Enum + state-machine transition validation
-│   ├── TypeRenovation             # Enum
-│   └── Role                       # Enum (EMPLOYEE, ADMIN)
-├── dto/
-│   ├── ProjectDto                 # Java record for create/update input (validated)
-│   └── EmployeDto                 # Java record for employee read output
-├── repository/
-│   ├── ProjectRepository          # JpaRepository + JpaSpecificationExecutor
-│   ├── ClientRepository           # JpaRepository + findByNom
-│   └── EmployeRepository          # JpaRepository
-│   └── ProjectSpecifications      # JPA Criteria API specs (type, status, employee)
-├── util/
-│   └── EncryptDecryptUtil         # AES-256 encryption with hardcoded UUID secret
-└── exception/
-    └── ResourceNotFoundException  # RuntimeException for 404 mapping
+│
+├── EcorenoApplication             # @SpringBootApplication + @EnableJpaAuditing + data seeders
+│
+├── config/                        # @EnableWebSecurity + OpenAPI
+│  
+├── controller/                    # REST + Thymeleaf MVC + @RestControllerAdvice
+│  
+├── service/                       # Business logic
+│  
+├── model/                         # JPA entity
+│   
+├── dto/                           # Java record
+│  
+├── repository/                    # JpaRepository 
+│   
+├── util/                          # Utilities classes
+│ 
+└── exception/                     # Exceptions handling
 ```
 
 ### Dual interface: HTML + REST
@@ -137,12 +114,12 @@ com.ecoreno
 
 - **Authentication:** In-memory `UserDetailsService` with two hard-coded users (`john_user`/`pass_staff` = `ROLE_USER`, `jane_admin`/`pass_admin` = `ROLE_ADMIN`). Passwords encoded with BCrypt.
 - **Session:** `SessionCreationPolicy.IF_REQUIRED` (stateful HTTP sessions, cookie `JSESSIONID`). CSRF is enabled (`Customizer.withDefaults()`), and a `/csrf-token` endpoint issues tokens for AJAX/fetch clients.
-- **Authorization:** URL-level — all requests except the whitelist (`/login`, `/api/auth/login`, `/v3/api-docs/**`, `/swagger-ui/**`, `/css/**`) require authentication. Role-based enforcement (admin vs. employee) is done manually in the service layer via `SecurityContextHolder`, not via `@PreAuthorize`.
-- **`EncryptDecryptConverter`:** The `Employe.motDePasse` column is transparently AES-256 encrypted at the JPA layer using a hardcoded UUID secret (`d92fccd1-9c14-48b1-904f-4ff78a48e999`).
+- **Authorization:** URL-level — all requests except the whitelist (`/login`, `/api/auth/login`, `/v3/api-docs/**`, `/swagger-ui/**`, `/css/**`) require authentication. Role-based enforcement (admin vs. user) is done manually in the service layer via `SecurityContextHolder`.
+- **`EncryptDecryptConverter`:** The `Employe.motDePasse` column is transparently AES-256 encrypted at the JPA layer using a hardcoded UUID secret.
 
 ---
 
-## 🖼️ Screenshots
+## Screenshots
 
 *Below are key UI interfaces of the EcoReno platform:*
 
@@ -157,7 +134,7 @@ com.ecoreno
 
 ---
 
-## 📊 Domain & data model
+## Domain & data model
 
 The EcoReno data model consists of three primary entities:
 
@@ -166,8 +143,8 @@ The EcoReno data model consists of three primary entities:
 
 ```mermaid
 erDiagram
-    CLIENT ||--o{ DEMANDE : "requests"
-    UTILISATEUR ||--o{ DEMANDE : "manages"
+    CLIENT ||--o{ PROJECT : "requests"
+    EMPLOYE ||--o{ PROJECT : "manages"
 
     CLIENT {
         bigint id PK
@@ -177,21 +154,21 @@ erDiagram
         varchar adresse_logement
     }
 
-    UTILISATEUR {
+    EMPLOYE {
         bigint id PK
         varchar nom
         varchar email
-        varchar password_hash
+        varchar mot_de_passe
         enum role "EMPLOYE | ADMIN"
     }
 
-    DEMANDE {
+    PROJECT {
         bigint id PK
-        varchar reference UK
+        varchar name UK
         text description
         enum type_renovation "ISOLATION | CHAUFFAGE | VENTILATION | MENUISERIES | AUTRE"
-        enum statut "REÇU | QUALIFIÉ | DEVIS_ENVOYÉ | PLANIFIÉ | TERMINÉ | REJETÉ"
-        decimal montant_estime
+        enum status "RECEIVED | QUALIFIED | QUOTATION_SENT | PLANNED | COMPLETED | REJECTED"
+        decimal budget
         datetime date_creation
         datetime date_maj
         bigint client_id FK
@@ -202,7 +179,7 @@ erDiagram
 
 ---
 
-## 🔄 Renovation request workflow
+## Renovation request workflow
 
 Requests transition through strict state validation rules to prevent unauthorized status skips:
 
@@ -211,24 +188,25 @@ Requests transition through strict state validation rules to prevent unauthorize
 
 ```mermaid
 stateDiagram-v2
-    [*] --> REÇU
-    REÇU --> QUALIFIÉ
-    QUALIFIÉ --> DEVIS_ENVOYÉ
-    QUALIFIÉ --> REJETÉ : Refusal
-    DEVIS_ENVOYÉ --> PLANIFIÉ
-    DEVIS_ENVOYÉ --> REJETÉ : Refusal
-    PLANIFIÉ --> TERMINÉ
-    TERMINÉ --> [*]
-    REJETÉ --> [*]
+    [*] --> RECEIVED
+    RECEIVED --> QUALIFIED
+    QUALIFIED --> QUOTATION_SENT
+    QUALIFIED --> REJECTED : refuser
+    QUOTATION_SENT --> PLANNED
+    QUOTATION_SENT --> REJECTED : refuser
+    PLANNED--> COMPLETED
+    COMPLETED --> [*]
+    REJECTED --> [*]
 ```
 </details>
 
-- **States**: `REÇU` (Received), `QUALIFIÉ` (Qualified), `DEVIS ENVOYÉ` (Quote Sent), `PLANIFIÉ` (Scheduled), `TERMINÉ` (Completed), `REJETÉ` (Rejected).
-- **Rules**: Terminal states (`TERMINÉ`, `REJETÉ`) cannot be reverted. Admins can update and reassign any request; employees only edit assigned requests.
+- **States**: `RECEIVED`, `QUALIFIED`, `QUOTATION_SENT`, `PLANNED`, `COMPLETED`, `REJECTED`.
+- **Rules**: Terminal states (`COMPLETED`, `REJECTED`) cannot be reverted.<br>
+Admins can update and reassign any request; employees only edit assigned requests.
 
 ---
 
-## 🌐 REST API reference
+## REST API reference
 
 <a href="docs/screenshots/swagger.png" target="_blank">
  <img src="docs/screenshots/swagger.png" alt="swagger" width="300">
@@ -250,7 +228,7 @@ All API exchanges use standard JSON payloads and HTTP status codes.
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - **JDK 25** installed and configured in your `PATH`%
@@ -286,7 +264,7 @@ Access the application in your browser at `http://localhost:8080`.
 
 ---
 
-## 🔑 Online Demo
+## Online Demo
 
 Below are the hard-coded credentials used in this demo application:
 
@@ -301,7 +279,7 @@ Below are the hard-coded credentials used in this demo application:
 
 ---
 
-## 🧪 Testing
+## Testing
 
 Execute unit and integration test suites covering Spring MVC controllers, Security, Data JPA repositories, and validation constraints:
 
@@ -314,7 +292,7 @@ Execute unit and integration test suites covering Spring MVC controllers, Securi
 
 ---
 
-## ♿ Accessibility
+## Accessibility
 
 EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 - **Semantic HTML**: Proper landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`) and strict heading hierarchy (`<h1>`-`<h3>`).
@@ -346,7 +324,12 @@ EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 
 ---
 
-## 📝 License
+## Contributing
+
+EcoReno is built in public. <br>
+Issues, pull requests, design feedback, bug reports and docs fixes are welcome.
+
+## License
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
