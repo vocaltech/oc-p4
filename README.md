@@ -9,12 +9,13 @@
 - [Overview](#-overview)
 - [Key features](#-key-features)
 - [Tech stack](#-tech-stack)
+- [Architecture](#-architecture)
 - [Screenshots](#-screenshots)
 - [Domain & data model](#-domain--data-model)
 - [Renovation request workflow](#-renovation-request-workflow)
 - [REST API reference](#-rest-api-reference)
 - [Getting Started](#-getting-started)
-- [Demo credentials](#-demo-credentials)
+- [Online Demo](#-online-demo)
 - [Testing](#-testing)
 - [Accessibility](#-accessibility)
 - [License](#-license)
@@ -56,6 +57,88 @@ The application enforces strict business rules and status transition workflows.
 | **API Docs** | Springdoc OpenAPI starter UI | Automated OpenAPI v3 spec generation & Swagger UI |
 | **Utilities** | Lombok | Automatic code generation for DTOs and entities |
 | **Testing** | Spring Boot test starter | Integration and unit testing suite |
+
+**Miscellaneous tools**:
+- IDE: IntelliJ JetBrains
+- Code quality: SonarQube
+- UML Diagram: PlantUML
+- AI Coding Agent: Kilo Code
+
+---
+
+## 🏗️ Architecture
+
+### Architecture
+
+The application is a **modular layered monolith** following a classic Spring Boot MVC + Thymeleaf hybrid pattern.<br>
+It exposes both:
+
+- **HTML views** (Thymeleaf) for the browser UI
+- **REST JSON APIs** (`/api/**`) for programmatic / Swagger access
+
+Using this architecture has a lot of advantages:
+- The 3-layer structure follows the pattern **Separation of Concerns**: Controller -> Service -> Repository
+- Single deployment unit: One JAR only (zero infrastructure overhead)
+- Simpler data consistency: One SQLite file (no distributed transactions)
+- Faster iteration: Adding a feature touches controllers, services, and repositories in the same repo
+
+**Trade-off accepted**: this app can't scale for high traffic, but it's a good fit for an internal tool. 
+
+### Package structure tree
+
+```
+com.ecoreno
+├── EcorenoApplication          # @SpringBootApplication + @EnableJpaAuditing + data seeders
+├── config/
+│   ├── WebSecurityConfig          # Security filter chain, in-memory users, BCrypt
+│   ├── OpenApiConfig              # OpenAPI 3 definition, BasicAuth scheme, server profiles
+│   └── EncryptDecryptConverter    # JPA AttributeConverter for AES field encryption
+├── controller/
+│   ├── ProjectController          # @RestController /api/demandes (JSON CRUD)
+│   ├── ClientController           # @RestController /api/clients (JSON)
+│   ├── EmployeController          # @RestController /api/employes (JSON, list only)
+│   ├── ProjectPageController      # @Controller Thymeleaf MVC (/, /projects/*, /logout-success)
+│   ├── ClientPageController       # @Controller Thymeleaf MVC (/clients)
+│   ├── LoginController            # @Controller (/login)
+│   └── AdviceController           # @RestControllerAdvice (global exception handling)
+├── service/
+│   ├── ProjectService             # Business logic: pagination, specs, status transitions, ownership
+│   ├── ClientService              # Paged/sorted client listing
+│   ├── EmployeService             # Employee list → DTO mapping
+│   └── ClientNormalizationRunner  # CommandLineRunner: normalizes client names at startup
+├── model/
+│   ├── Project                    # JPA entity (audited, @ManyToOne client/employe)
+│   ├── Client                     # JPA entity (name normalization, @OneToMany projects)
+│   ├── Employe                    # JPA entity (AES-encrypted password, role enum)
+│   ├── ProjectStatus              # Enum + state-machine transition validation
+│   ├── TypeRenovation             # Enum
+│   └── Role                       # Enum (EMPLOYEE, ADMIN)
+├── dto/
+│   ├── ProjectDto                 # Java record for create/update input (validated)
+│   └── EmployeDto                 # Java record for employee read output
+├── repository/
+│   ├── ProjectRepository          # JpaRepository + JpaSpecificationExecutor
+│   ├── ClientRepository           # JpaRepository + findByNom
+│   └── EmployeRepository          # JpaRepository
+│   └── ProjectSpecifications      # JPA Criteria API specs (type, status, employee)
+├── util/
+│   └── EncryptDecryptUtil         # AES-256 encryption with hardcoded UUID secret
+└── exception/
+    └── ResourceNotFoundException  # RuntimeException for 404 mapping
+```
+
+### Dual interface: HTML + REST
+
+**Thymeleaf controllers** (`@Controller`) return view names (`projects`, `clients`, `create-project`, `update-project`, `login`, `logout`) — server-side rendered HTML.
+
+**REST controllers** (`@RestController` under `/api`) return JSON (`Page<Project>`, `Project`, `List<Client>`, etc.) and are documented with Springdoc OpenAPI annotations (`@Operation`, `@ApiResponse`, `@SecurityRequirement`).
+
+### Security model
+
+- **Authentication:** In-memory `UserDetailsService` with two hard-coded users (`john_user`/`pass_staff` = `ROLE_USER`, `jane_admin`/`pass_admin` = `ROLE_ADMIN`). Passwords encoded with BCrypt.
+- **Session:** `SessionCreationPolicy.IF_REQUIRED` (stateful HTTP sessions, cookie `JSESSIONID`). CSRF is enabled (`Customizer.withDefaults()`), and a `/csrf-token` endpoint issues tokens for AJAX/fetch clients.
+- **Authorization:** URL-level — all requests except the whitelist (`/login`, `/api/auth/login`, `/v3/api-docs/**`, `/swagger-ui/**`, `/css/**`) require authentication. Role-based enforcement (admin vs. employee) is done manually in the service layer via `SecurityContextHolder`, not via `@PreAuthorize`.
+- **`EncryptDecryptConverter`:** The `Employe.motDePasse` column is transparently AES-256 encrypted at the JPA layer using a hardcoded UUID secret (`d92fccd1-9c14-48b1-904f-4ff78a48e999`).
 
 ---
 
@@ -163,7 +246,7 @@ All API exchanges use standard JSON payloads and HTTP status codes.
 | `GET` | `/api/clients` | Authenticated | Retrieve list of all clients |
 | `POST` | `/api/clients` | Authenticated | Register a new client profile |
 
-> 💡 Interactive API documentation is available at **`http://localhost:8080/swagger-ui.html`** when the application is running.
+> 💡 Interactive API documentation is available online at: <a href="https://ocp4.vocaltech.fr/swagger-ui/index.html" target="_blank">https://ocp4.vocaltech.fr/swagger-ui/index.html</a>
 
 ---
 
@@ -171,7 +254,7 @@ All API exchanges use standard JSON payloads and HTTP status codes.
 
 ### Prerequisites
 - **JDK 25** installed and configured in your `PATH`%
-- **Build Tool**: Maven 3.9+ or Gradle 8+
+- **Build Tool**: Maven 3.9+
 
 ### 1. Clone the repository
 ```bash
@@ -198,25 +281,23 @@ spring:
 ```bash
 ./mvnw clean spring-boot:run
 ```
-Or with Gradle:
-```bash
-./gradlew bootRun
-```
 
 Access the application in your browser at `http://localhost:8080`.
 
 ---
 
-## 🔑 Demo credentials
+## 🔑 Online Demo
 
-Below are the hard-coded credentials used in this application:
+Below are the hard-coded credentials used in this demo application:
 
 | Role | Username / Identifier | Password | Access Rights |
 | :--- | :--- | :--- | :--- |
 | **Employee** | `john_user` | `[staff_password]` | Manage assigned renovation requests |
 | **Admin** | `jane_admin` | `[admin_password]` | Full system access, reassign requests |
 
-> <a href="https://ocp4.vocaltech.fr/" target="_blank">Navigate to the online demo</a>
+<br>
+
+> Online demo is available at: <a href="https://ocp4.vocaltech.fr/" target="_blank">https://ocp4.vocaltech.fr</a>
 
 ---
 
@@ -227,9 +308,6 @@ Execute unit and integration test suites covering Spring MVC controllers, Securi
 ```bash
 # Run Maven tests
 ./mvnw test
-
-# Run Gradle tests
-./gradlew test
 ```
 
 > <a href="https://vocaltech.github.io/oc-p4/docs/surefire/index.html" target="_blank">Navigate to Surefire report</a>
@@ -261,6 +339,8 @@ EcoReno adheres strictly to **WCAG 2.1 AA Guidelines**:
 <a href="docs/wcag/wave-accessibility-projects.png" target="_blank">
  <img src="docs/wcag/wave-accessibility-projects.png" alt="Wave for projects" width="300">
 </a>
+
+<br><br>
 
 > <a href="https://vocaltech.github.io/oc-p4/docs/lighthouse/lighthouse_report_list_projets.html" target="_blank">Navigate to Lighthouse report</a>
 
